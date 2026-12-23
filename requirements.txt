@@ -5,7 +5,7 @@ Flask-Login==0.6.3
 Flask-WTF==1.2.1
 Flask-Migrate==4.1.0
 Alembic==1.20.1
-SQLAlchemy==2.0.30
+SQLAlchemy>=2.0.40,<3.0
 bcrypt==5.1.0
 pyotp==2.12.5
 Faker==40.83.0
