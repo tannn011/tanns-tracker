@@ -29,7 +29,7 @@ python -m flask reciprocity-run    # manual rule 7 check (Phase 4)
 ```
 
 Open http://127.0.0.1:5001. `seed.py` prints every Authority's TOTP secret — add it to an
-authenticator app, then sign in with `tanush@demo.local` / `Demo@1234` and enter the code.
+authenticator app, then sign in with `kadamtanush99@gmail.com` / `Demo@1234` and enter the code.
 
 Company users: `company01@demo.local` … `company12@demo.local`; Auditor: `auditor@demo.local`.
 All passwords are `Demo@1234`.
@@ -152,7 +152,7 @@ loading skeleton, and print styles keep licence detail pages clean.
 
 Interactive Swagger UI: `http://127.0.0.1:5001/api/docs`; OpenAPI spec:
 `/api/v1/openapi.json`. Send `X-API-Key` (or `Authorization: Bearer <key>`). Demo keys:
-`demo-authority-key` (tanush@demo.local), `demo-company-key` (company01@demo.local) —
+`demo-authority-key` (kadamtanush99@gmail.com), `demo-company-key` (company01@demo.local) —
 replace via `API_TOKENS` in `.env`. `/api/v1/transactions` uses the same `txn_service` and
 `rules.py` as the web UI, so both surfaces enforce identical checks. See `docs/api.md`.
 

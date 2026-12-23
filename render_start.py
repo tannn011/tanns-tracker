@@ -2,7 +2,7 @@
 from sqlalchemy import inspect
 from app import create_app
 from app.extensions import db
-from app.models import Company
+from app.models import Company, User
 from app.services import settings_service
 
 
@@ -19,6 +19,10 @@ def main():
     with app.app_context():
         db.create_all()
         settings_service.ensure_defaults()
+        old = User.query.filter_by(email="tanush@demo.local").first()
+        if old and not User.query.filter_by(email="kadamtanush99@gmail.com").first():
+            old.email = "kadamtanush99@gmail.com"
+            db.session.commit()
 
 
 if __name__ == "__main__":

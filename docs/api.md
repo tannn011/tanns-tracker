@@ -8,7 +8,7 @@ via `API_TOKENS` in `.env` (JSON object `{"key": "user@demo.local"}`). Demo defa
 
 | Key | User | Role |
 |---|---|---|
-| `demo-authority-key` | `tanush@demo.local` | AUTHORITY (full scope) |
+| `demo-authority-key` | `kadamtanush99@gmail.com` | AUTHORITY (full scope) |
 | `demo-company-key` | `company01@demo.local` | COMPANY (own data only) |
 
 **Replace these before any real use.** CSRF is exempt on `/api/v1` (API-key auth, not cookies),

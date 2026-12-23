@@ -83,7 +83,7 @@ def run():
         db.session.add_all(companies)
         db.session.flush()
 
-        named = [("Tanush Kadam", "tanush@demo.local"), ("Revan", "revan@demo.local"),
+        named = [("Tanush Kadam", "kadamtanush99@gmail.com"), ("Revan", "revan@demo.local"),
                  ("Gaurav", "gaurav@demo.local"), ("Gauri", "gauri@demo.local"),
                  ("Akshay", "akshay@demo.local")]
         for name, email in named:
@@ -159,7 +159,7 @@ def run():
         db.session.flush()
 
         balances = {}
-        authority_id = User.query.filter_by(email="tanush@demo.local").first().id
+        authority_id = User.query.filter_by(email="kadamtanush99@gmail.com").first().id
         for i in range(400):
             lic = random.choice(licences)
             sub = random.choice(substances)

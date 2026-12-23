@@ -44,7 +44,7 @@ class Config:
     MAX_UPLOAD_MB = 5
     # API key -> user email. Replace demo keys before any real deployment.
     API_TOKENS = json.loads(os.getenv("API_TOKENS") or json.dumps({
-        "demo-authority-key": "tanush@demo.local",
+        "demo-authority-key": "kadamtanush99@gmail.com",
         "demo-company-key": "company01@demo.local",
     }))
 
