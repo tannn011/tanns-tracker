@@ -15,8 +15,10 @@ class Config:
     BANNER = "Synthetic demo data - for academic demonstration only"
 
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-me")
-    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL") or \
-        "sqlite:///" + str(INSTANCE_DIR / "tanns_v2.db")
+    uri = os.getenv("DATABASE_URL") or "sqlite:///" + str(INSTANCE_DIR / "tanns_v2.db")
+    if uri.startswith("postgres://"):            # Render supplies postgres://; SQLAlchemy 2 needs postgresql://
+        uri = "postgresql://" + uri[len("postgres://"):]
+    SQLALCHEMY_DATABASE_URI = uri
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     WTF_CSRF_ENABLED = True
