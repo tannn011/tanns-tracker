@@ -29,10 +29,10 @@ python -m flask reciprocity-run    # manual rule 7 check (Phase 4)
 ```
 
 Open http://127.0.0.1:5001. `seed.py` prints every Authority's TOTP secret — add it to an
-authenticator app, then sign in with `kadamtanush99@gmail.com` / `Demo@1234` and enter the code.
+authenticator app, then sign in with `kadamtanush99@gmail.com` / `Tann@0101` and enter the code.
 
 Company users: `company01@demo.local` … `company12@demo.local`; Auditor: `auditor@demo.local`.
-All passwords are `Demo@1234`.
+All other demo passwords are `Demo@1234`.
 
 ## Alembic (Postgres-ready)
 

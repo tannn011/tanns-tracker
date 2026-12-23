@@ -33,20 +33,20 @@
       <button class="btn btn-primary w-100 btn-lg" type="submit">Sign in <i class="bi bi-arrow-right"></i></button>
     </form>
     <div class="auth-divider"><span>Demo accounts</span></div>
-    <p class="small muted mb-2">Password for all: <code>Demo@1234</code>. Authority accounts also need the TOTP secret printed by <code>seed.py</code>.</p>
+    <p class="small muted mb-2">Main officer password: <code>Tann@0101</code>; all other demo accounts: <code>Demo@1234</code>. Authority accounts also need the TOTP secret printed by <code>seed.py</code>.</p>
     <div class="demo-grid">
-      {% for role, label, email in [
-        ('Authority','Main officer · Tanush','kadamtanush99@gmail.com'),
-        ('Authority','Staff · Gaurav','gaurav@demo.local'),
-        ('Authority','Staff · Gauri','gauri@demo.local'),
-        ('Authority','Staff · Akshay','akshay@demo.local'),
-        ('Authority','Staff · Revan','revan@demo.local'),
-        ('Company','Ketana Pharma Labs','ketana@demo.local'),
-        ('Company','Pratiksha Medical Institute','pratiksha@demo.local'),
-        ('Company','Tushar Lifesciences','tushar@demo.local'),
-        ('Company','Akanksha Jadhav','akanksha@demo.local'),
-        ('Auditor','Read-only inspector','auditor@demo.local')] %}
-      <button type="button" class="demo-account" data-demo-email="{{ email }}">
+      {% for role, label, email, pwd in [
+        ('Authority','Main officer · Tanush','kadamtanush99@gmail.com','Tann@0101'),
+        ('Authority','Staff · Gaurav','gaurav@demo.local','Demo@1234'),
+        ('Authority','Staff · Gauri','gauri@demo.local','Demo@1234'),
+        ('Authority','Staff · Akshay','akshay@demo.local','Demo@1234'),
+        ('Authority','Staff · Revan','revan@demo.local','Demo@1234'),
+        ('Company','Ketana Pharma Labs','ketana@demo.local','Demo@1234'),
+        ('Company','Pratiksha Medical Institute','pratiksha@demo.local','Demo@1234'),
+        ('Company','Tushar Lifesciences','tushar@demo.local','Demo@1234'),
+        ('Company','Akanksha Jadhav','akanksha@demo.local','Demo@1234'),
+        ('Auditor','Read-only inspector','auditor@demo.local','Demo@1234')] %}
+      <button type="button" class="demo-account" data-demo-email="{{ email }}" data-demo-password="{{ pwd }}">
         <span><span class="demo-role">{{ role }} · {{ label }}</span><span class="demo-email">{{ email }}</span></span>
         <i class="bi bi-arrow-up-right"></i>
       </button>

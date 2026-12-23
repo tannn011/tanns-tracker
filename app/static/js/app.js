@@ -85,7 +85,7 @@
       var email = form.querySelector('input[name="email"]');
       var password = form.querySelector('input[name="password"]');
       if (email) email.value = btn.getAttribute('data-demo-email');
-      if (password) password.value = 'Demo@1234';
+      if (password) password.value = btn.getAttribute('data-demo-password') || 'Demo@1234';
       btn.classList.add('is-filled');
       window.setTimeout(function () { btn.classList.remove('is-filled'); }, 900);
       var submit = form.querySelector('button[type="submit"]');

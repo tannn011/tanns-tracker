@@ -23,6 +23,10 @@ def main():
         if old and not User.query.filter_by(email="kadamtanush99@gmail.com").first():
             old.email = "kadamtanush99@gmail.com"
             db.session.commit()
+        main = User.query.filter_by(email="kadamtanush99@gmail.com").first()
+        if main and not main.check_password("Tann@0101"):
+            main.set_password("Tann@0101")
+            db.session.commit()
 
 
 if __name__ == "__main__":

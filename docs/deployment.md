@@ -27,7 +27,7 @@ so no code changes are needed:
 5. Your live link appears as **https://tanns-tracker.onrender.com**.
 
 ### Sign in on the deployed app
-Authority: `kadamtanush99@gmail.com` / `Demo@1234` + TOTP secret printed by `seed.py`
+Authority: `kadamtanush99@gmail.com` / `Tann@0101` + TOTP secret printed by `seed.py`
 (`556345LIALRFWCD2RBBQN6TZX3BGQBGF` for Tanush). Company:
 `company01@demo.local` / `Demo@1234`. Auditor: `auditor@demo.local` / `Demo@1234`.
 
