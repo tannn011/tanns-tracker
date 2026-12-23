@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit transaction' if txn else 'Record transaction' }} · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 3 · Ledger</div>
+  <h1>{{ 'Edit transaction' if txn else 'Record a transaction' }}</h1>
+  <p>Validate first — every rule result is shown with its code and plain-language reason.</p></div>
+  <div class="page-head-actions"><a class="btn btn-ghost" href="{{ url_for('ledger.transactions') }}">Back to ledger</a></div>
+</div>
+{% if evaluated %}
+<div class="card mb-3">
+  <div class="card-header"><div class="card-title-sm">Rule results · verdict: {{ evaluated.verdict }}</div>
+    <div class="card-sub">Projected closing stock: {{ '%g'|format(evaluated.closing) }}</div></div>
+  <div class="card-body p-0"><div class="table-responsive"><table class="table">
+    <thead><tr><th>Code</th><th>Result</th><th>Severity</th><th>Message</th></tr></thead>
+    <tbody>{% for r in evaluated.results %}<tr>
+      <td><code>{{ r.code }}</code></td>
+      <td>{% if r.ok %}<span class="badge band-green">PASS</span>{% else %}<span class="badge band-red">FAIL</span>{% endif %}</td>
+      <td>{{ r.severity }}</td><td class="cell-muted">{{ r.message }}</td>
+    </tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endif %}
+<div class="row g-3">
+  <div class="col-lg-8"><form method="post" class="card"><div class="card-body">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <fieldset class="form-section"><div class="form-section-title"><i class="bi bi-box-seam"></i> Movement</div>
+      <div class="row g-3">
+        <div class="col-md-4"><label class="form-label">Date</label>
+          <input name="txn_date" type="date" class="form-control" required
+                 value="{{ form.get('txn_date', today) }}"></div>
+        <div class="col-md-4"><label class="form-label">Substance</label>
+          <select name="substance_id" class="form-select" required>
+            {% for s in substances %}<option value="{{ s.id }}" {{ 'selected' if form.get('substance_id') == s.id|string }}>{{ s.inn_name }}</option>{% endfor %}
+          </select></div>
+        <div class="col-md-4"><label class="form-label">Quantity</label>
+          <input name="quantity" type="number" step="any" class="form-control" required
+                 value="{{ form.get('quantity','') }}"></div>
+        <div class="col-md-6"><label class="form-label">Type</label>
+          {% set cur_type = form.get('txn_type', txn.type if txn else '') %}
+          <select name="txn_type" class="form-select" required>
+            {% for t in ['MANUFACTURE','PURCHASE','SALE','IMPORT','EXPORT','WASTAGE','DESTRUCTION','ADJUSTMENT'] %}
+            <option {{ 'selected' if cur_type == t }}>{{ t }}</option>{% endfor %}
+          </select></div>
+        <div class="col-md-6"><label class="form-label">Licence used</label>
+          {% set cur_lic = form.get('licence_id', txn.licence_used_id if txn else '')|string %}
+          <select name="licence_id" class="form-select" required>
+            {% for l in licences %}<option value="{{ l.id }}" {{ 'selected' if cur_lic == l.id|string }}>{{ l.licence_no }} · {{ l.company.name }} ({{ l.status }})</option>{% endfor %}
+          </select></div>
+        <div class="col-md-6"><label class="form-label">Counterparty (optional)</label>
+          {% set cur_cp = form.get('counterparty_id', '')|string %}
+          <select name="counterparty_id" class="form-select">
+            <option value="">None</option>
+            {% for c in companies %}<option value="{{ c.id }}" {{ 'selected' if cur_cp == c.id|string }}>{{ c.name }}</option>{% endfor %}
+          </select></div>
+        <div class="col-md-6"><label class="form-label">Counterparty licence</label>
+          {% set cur_cpl = form.get('counterparty_licence_id', '')|string %}
+          <select name="counterparty_licence_id" class="form-select">
+            <option value="">Not supplied</option>
+            {% for l in licences %}<option value="{{ l.id }}" {{ 'selected' if cur_cpl == l.id|string }}>{{ l.licence_no }}</option>{% endfor %}
+          </select></div>
+      </div>
+    </fieldset>
+    {% if current_user.role == 'AUTHORITY' %}
+    <fieldset class="form-section"><div class="form-section-title"><i class="bi bi-shield-exclamation"></i> Quota override</div>
+      <label class="form-label">Override reason (Authority only; turns a quota block into a flag)</label>
+      <input name="override_reason" class="form-control" value="{{ form.get('override_reason','') }}"
+             placeholder="Document why the quota breach is permitted"></fieldset>
+    {% endif %}
+    {% if not txn %}
+    <fieldset class="form-section"><div class="form-section-title"><i class="bi bi-arrow-left-right"></i> Adjustment (rule 15)</div>
+      <div class="row g-3">
+        <div class="col-md-5"><label class="form-label">References transaction ID</label>
+          <input name="references_txn_id" type="number" class="form-control" value="{{ form.get('references_txn_id','') }}"></div>
+        <div class="col-md-7"><label class="form-label">Adjustment reason</label>
+          <input name="adjustment_reason" class="form-control" value="{{ form.get('adjustment_reason','') }}"></div>
+      </div></fieldset>
+    {% endif %}
+    <div class="form-actions">
+      <button class="btn btn-outline-primary" type="submit" name="action" value="validate"><i class="bi bi-check2-circle"></i> Validate</button>
+      <button class="btn btn-primary" type="submit" name="action" value="save"><i class="bi bi-save"></i> Save transaction</button>
+      <a class="btn btn-ghost" href="{{ url_for('ledger.transactions') }}">Cancel</a>
+    </div>
+  </div></form></div>
+  <div class="col-lg-4"><div class="card"><div class="card-header"><div class="card-title-sm">Rules applied</div></div>
+    <div class="card-body"><ul class="steps">
+      <li class="step"><span class="step-num">1</span><div><div class="s-title">Licence valid at date</div><div class="s-text">Both parties must hold an ACTIVE licence on the transaction date.</div></div></li>
+      <li class="step"><span class="step-num">2</span><div><div class="s-title">Substance covered</div><div class="s-text">The licence must list the substance.</div></div></li>
+      <li class="step"><span class="step-num">3</span><div><div class="s-title">Counterparty category</div><div class="s-text">Only compatible licence categories may trade.</div></div></li>
+      <li class="step"><span class="step-num">4</span><div><div class="s-title">No negative stock</div><div class="s-text">Closing balance can never fall below zero.</div></div></li>
+      <li class="step"><span class="step-num">5</span><div><div class="s-title">Quota 80 / 100 / over</div><div class="s-text">Warn, flag, then block unless Authority overrides with a reason.</div></div></li>
+      <li class="step"><span class="step-num">6</span><div><div class="s-title">Possession limit</div><div class="s-text">Closing stock above the limit raises a flag.</div></div></li>
+    </ul></div></div></div>
+</div>
+{% endblock %}

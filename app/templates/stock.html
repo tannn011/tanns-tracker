@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Stock balance · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 3 · Stock</div><h1>Stock ledger</h1>
+  <p>Append-only running balance per holder and substance. Corrections are ADJUSTMENT rows, never edits.</p></div>
+  <div class="page-head-actions"><a class="btn btn-ghost" href="{{ url_for('ledger.transactions') }}">Back to ledger</a></div>
+</div>
+<div class="table-shell"><div class="table-toolbar"><div>
+  <div class="toolbar-title">Movements</div><div class="toolbar-sub">{{ rows|length }} ledger entries</div></div></div>
+  <div class="table-responsive"><table class="table">
+    <thead><tr><th>#</th><th>Company</th><th>Substance</th><th>Opening</th><th>Change</th><th>Closing</th><th>Transaction</th></tr></thead>
+    <tbody>{% for r in rows %}<tr>
+      <td class="cell-muted">{{ r.id }}</td><td>{{ r.company.name }}</td><td>{{ r.substance.inn_name }}</td>
+      <td class="cell-nowrap">{{ '%g'|format(r.opening) }}</td>
+      <td class="cell-nowrap">{{ '%g'|format(r.change) }}</td>
+      <td class="cell-strong cell-nowrap">{{ '%g'|format(r.closing) }} {{ r.substance.unit }}</td>
+      <td><a href="{{ url_for('ledger.detail', tid=r.txn_id) }}"><code>#{{ r.txn_id }}</code></a></td>
+    </tr>{% else %}<tr><td colspan="7"><div class="empty-state"><i class="bi bi-box"></i><h6>No stock entries</h6><p>Record a transaction to create one.</p></div></td></tr>{% endfor %}
+    </tbody></table></div></div>
+{% endblock %}

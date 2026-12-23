@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Notifications · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 5 · Communication</div><h1>Notification centre</h1>
+  <p>In-app messages with acknowledgement; status <code>{{ NOTIFY_MODE }}</code>.</p></div>
+  <div class="page-head-actions">
+    <a class="btn btn-ghost" href="{{ url_for('comms.outbox') }}">Outbox</a>
+    {% if current_user.role == 'AUTHORITY' %}<a class="btn btn-ghost" href="{{ url_for('comms.whatsapp_desk') }}">WhatsApp desk</a>{% endif %}
+  </div>
+</div>
+<div class="table-shell"><div class="table-toolbar"><div>
+  <div class="toolbar-title">Messages</div><div class="toolbar-sub">{{ rows|length }} shown</div></div></div>
+  <div class="table-responsive"><table class="table"><thead><tr><th>When</th><th>Template</th><th>Message</th><th>Delivery</th><th>Acknowledged</th><th></th></tr></thead>
+    <tbody>{% for n in rows %}<tr>
+      <td class="cell-nowrap cell-muted">{{ n.created_at.strftime('%d %b %H:%M') }}</td>
+      <td><code>{{ n.template_code }}</code></td>
+      <td class="break-word" style="max-width:420px"><pre class="small mb-0">{{ n.body }}</pre></td>
+      <td><span class="badge {{ 'band-green' if n.status == 'DELIVERED' else ('band-red' if n.status == 'FAILED' else 'band-amber') }}">{{ n.status }}</span>
+        {% if n.attempts > 1 %}<div class="cell-muted">{{ n.attempts }} attempts</div>{% endif %}</td>
+      <td>{% if n.acknowledged_at %}<span class="badge band-green">{{ n.acknowledged_at.strftime('%d %b %H:%M') }}</span>
+          {% else %}<span class="badge band-amber">Pending{% if n.escalation_level %} · L{{ n.escalation_level }}{% endif %}</span>{% endif %}</td>
+      <td>{% if not n.acknowledged_at %}
+        <form method="post" action="{{ url_for('comms.acknowledge', nid=n.id) }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-success">Acknowledge</button></form>{% endif %}</td>
+    </tr>{% else %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-bell-slash"></i>
+      <h6>No messages</h6><p>Alerts appear here when the daily job or a renewal runs.</p></div></td></tr>{% endfor %}
+    </tbody></table></div></div>
+{% endblock %}

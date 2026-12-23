@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Help &amp; rules · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Reference</div><h1>Help &amp; rules</h1>
+  <p>Plain-language explanations of every enforcement rule and how the compliance score is built.</p></div></div>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card"><div class="card-body">
+      <div class="notice notice-warning mb-3"><i class="bi bi-exclamation-triangle-fill"></i>
+        <div><strong>Synthetic academic demo.</strong> Not an official government system. Rule thresholds,
+        forms and legal references must be verified against the current Gazette text before any real use.</div></div>
+      <h2 class="h6">The 15 rules</h2>
+      <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Code</th><th>What it checks</th></tr></thead><tbody>
+        {% for code, text in [
+          ('LICENCE_VALID_AT_TXN','Both parties hold an ACTIVE licence on the transaction date.'),
+          ('LICENCE_COVERS_SUBSTANCE','The licence lists the substance.'),
+          ('COUNTERPARTY_CATEGORY','The counterparty licence category is legally compatible.'),
+          ('NO_NEGATIVE_STOCK','Closing stock never falls below zero.'),
+          ('QUOTA_80 / 100 / EXCEEDED','Warn at 80%, flag at 100%, block beyond it unless Authority overrides with a reason.'),
+          ('POSSESSION_LIMIT_EXCEEDED','Closing stock above the licence possession limit raises a flag.'),
+          ('RECIPROCITY_MISMATCH','A SALE must be matched by the buyer’s PURCHASE within 7 days.'),
+          ('STOCK_VARIANCE','Auditor physical count differs from book stock by more than 5%.'),
+          ('WASTAGE_HIGH','Wastage/destruction above 2% of period throughput; destruction needs an Authority witness.'),
+          ('STRUCTURING_PATTERN','Repeated entries just under a threshold within 7 days.'),
+          ('CIRCULAR_TRANSFER','A→B→A movement of the same substance within 14 days.'),
+          ('OFF_HOURS_ENTRY','Weekend or night entries — informational, low severity.'),
+          ('EXPIRY_ALERTS','90/60/30/7-day alerts, expiry day and daily overdue notices; 72-hour escalation.'),
+          ('RENEWAL_WINDOW','Renewal application stages and late-application risk factor.'),
+          ('Rule 15','Confirmed transactions are immutable; corrections use ADJUSTMENT with a reason.')
+        ] %}<tr><td><code>{{ code }}</code></td><td class="cell-muted">{{ text }}</td></tr>{% endfor %}
+      </tbody></table></div>
+      <h2 class="h6 mt-3">Holder risk score</h2>
+      <p class="muted small">0–100 from weighted open flags, quota usage, reciprocity mismatches, wastage ratio,
+        late renewals and inspection variances. Bands: 0–33 LOW, 34–66 MEDIUM, 67–100 HIGH.
+        Every point is broken down on the dashboard so the score is explainable; weights live in
+        <code>app/config.py</code>.</p>
+      <h2 class="h6 mt-3">Publication</h2>
+      <p class="muted small">This application is described in the research manuscript
+        <em>“Design and Development of an Integrated Digital Regulatory Affairs Suite for Narcotic and
+        Opioid Drugs: Tann’s Tracker, RA5.info.in Portal, and Sample eCTD Modules”</em>
+        submitted to the International Journal of Drug Regulatory Affairs (IJDRA), together with the
+        RA5.info.in informational portal and sample ICH M8 eCTD Modules 1 and 3. All records shown here
+        are synthetic.</p>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card"><div class="card-header"><div class="card-title-sm">Shortcuts &amp; modes</div></div>
+      <div class="card-body"><dl class="kv">
+        <dt><kbd>/</kbd></dt><dd>Focus global search</dd>
+        <dt>Notification mode</dt><dd><span class="badge band-grey">{{ NOTIFY_MODE|upper }}</span></dd>
+        <dt>Signatures</dt><dd>Password re-entry on approvals, rejections, suspensions and cancellations.</dd>
+        <dt>Version</dt><dd>{{ VERSION }} · {{ BANNER }}</dd>
+      </dl></div></div>
+  </div>
+</div>
+{% endblock %}

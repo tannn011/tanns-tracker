@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Reports · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 6 · Reports</div><h1>Reports &amp; exports</h1>
+  <p>Every export is scoped to your role, written to the audit trail, and PDFs carry a QR code and content SHA-256.</p></div></div>
+<div class="row g-3">
+  {% for key, title, desc in reports %}
+  <div class="col-lg-4"><div class="card h-100"><div class="card-body d-flex flex-column">
+    <h2 class="h6 mb-1">{{ title }}</h2><p class="muted small mb-3">{{ desc }}</p>
+    <div class="mt-auto d-flex gap-2">
+      <a class="btn btn-sm btn-outline-success flex-grow-1" href="{{ url_for('admin.export', kind=key, fmt='csv') }}">
+        <i class="bi bi-filetype-csv"></i> CSV</a>
+      <a class="btn btn-sm btn-outline-danger flex-grow-1" href="{{ url_for('admin.export', kind=key, fmt='pdf') }}">
+        <i class="bi bi-filetype-pdf"></i> Signed PDF</a>
+    </div>
+  </div></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

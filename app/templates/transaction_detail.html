@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ txn.txn_no }} · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 3 · Ledger</div>
+  <h1><code>{{ txn.txn_no }}</code>
+    <span class="badge {{ 'band-green' if txn.status == 'CONFIRMED' else ('band-red' if txn.status == 'REJECTED' else 'band-amber') }}">{{ txn.status }}</span></h1>
+  <p>{{ txn.type }} · {{ txn.substance.inn_name }} · {{ '%g'|format(txn.quantity) }} {{ txn.unit }}</p></div>
+  <div class="page-head-actions"><a class="btn btn-ghost" href="{{ url_for('ledger.transactions') }}">Back to ledger</a></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card"><div class="card-header"><div class="card-title-sm">Particulars</div></div>
+      <div class="card-body"><dl class="kv">
+        <dt>Date &amp; time</dt><dd>{{ txn.date_time.strftime('%d %b %Y %H:%M') }}</dd>
+        <dt>Owner</dt><dd>{{ txn.owner.name if txn.owner else '—' }}</dd>
+        <dt>Licence used</dt><dd><code>{{ txn.licence_used.licence_no if txn.licence_used else '—' }}</code></dd>
+        <dt>Counterparty</dt><dd>{{ txn.to_company.name if txn.to_company else (txn.from_company.name if txn.from_company else '—') }}</dd>
+        <dt>Adjustment of</dt><dd>{{ txn.references_txn_id or '—' }}{% if txn.adjustment_reason %} · {{ txn.adjustment_reason }}{% endif %}</dd>
+        <dt>Record hash</dt><dd><code class="break-word">{{ txn.hash }}</code></dd>
+      </dl></div>
+    </div>
+    <div class="card mt-3"><div class="card-header"><div class="card-title-sm">Flags raised</div></div>
+      <div class="table-responsive"><table class="table"><thead><tr><th>Code</th><th>Severity</th><th>Reason</th><th>Status</th></tr></thead>
+        <tbody>{% for f in flags %}<tr><td><code>{{ f.code }}</code></td><td>{{ f.severity }}</td>
+          <td class="cell-muted">{{ f.reason }}</td><td><span class="badge band-amber">{{ f.status }}</span></td></tr>
+        {% else %}<tr><td colspan="4"><div class="empty-state py-4"><i class="bi bi-check-circle"></i><h6>No flags</h6><p>All checks passed.</p></div></td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100"><div class="card-header"><div class="card-title-sm">Rule evaluation</div>
+      <div class="card-sub">Stored for explainability — every rule has a code and a message</div></div>
+      <div class="card-body"><ul class="timeline">
+        {% for r in results %}<li>
+          <div class="t-title"><code>{{ r.code }}</code> ·
+            {% if r.ok %}<span class="badge band-green">PASS</span>{% else %}<span class="badge band-red">FAIL</span>{% endif %}</div>
+          <div class="t-meta">{{ r.severity }} · recorded {{ r.created_at.strftime('%d %b %H:%M') }}</div>
+          <div class="t-remarks">{{ r.message }}</div>
+        </li>{% else %}<li><div class="t-meta">No stored results (seeded record).</div></li>{% endfor %}
+      </ul></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ APP_NAME }}{% endblock %}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+</head>
+<body>
+{% set ep = request.endpoint or '' %}
+{% if current_user.is_authenticated %}
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <a class="brand-link" href="{{ url_for('main.dashboard') }}">
+        <span class="brand-mark"><i class="bi bi-shield-plus"></i></span>
+        <span class="brand-text"><span class="name">{{ APP_NAME }}</span>
+          <span class="sub">Licence &amp; movement control</span></span>
+      </a>
+    </div>
+    <div class="sidebar-scroll">
+      <div class="nav-group">
+        <div class="nav-group-label">Phase 1</div>
+        <a class="nav-link {{ 'active' if ep == 'main.dashboard' }}" href="{{ url_for('main.dashboard') }}">
+          <i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+        <a class="nav-link" href="{{ url_for('main.help_page') }}">
+          <i class="bi bi-journal-text"></i><span>Rules &amp; help</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Workspace</div>
+        <a class="nav-link {{ 'active' if ep.startswith('licences.') and ep != 'licences.notifications' }}" href="{{ url_for('licences.list_licences') }}">
+          <i class="bi bi-file-earmark-text"></i><span>Licences</span></a>
+        <a class="nav-link {{ 'active' if ep.startswith('renewals.') }}" href="{{ url_for('renewals.list_renewals') }}">
+          <i class="bi bi-arrow-repeat"></i><span>Renewals</span></a>
+        <a class="nav-link {{ 'active' if ep.startswith('ledger.') }}" href="{{ url_for('ledger.transactions') }}">
+          <i class="bi bi-arrow-left-right"></i><span>Ledger</span></a>
+        <a class="nav-link {{ 'active' if ep == 'ledger.stock' }}" href="{{ url_for('ledger.stock') }}">
+          <i class="bi bi-box"></i><span>Stock balance</span></a>
+        <a class="nav-link {{ 'active' if ep == 'ops.quotas' }}" href="{{ url_for('ops.quotas') }}">
+          <i class="bi bi-speedometer2"></i><span>Quotas</span></a>
+        <a class="nav-link {{ 'active' if ep.startswith('ops.flags') }}" href="{{ url_for('ops.flags') }}">
+          <i class="bi bi-flag"></i><span>Flags</span></a>
+        {% if current_user.role == 'AUDITOR' %}
+        <a class="nav-link {{ 'active' if ep.startswith('ops.inspections') }}" href="{{ url_for('ops.inspections') }}">
+          <i class="bi bi-clipboard-check"></i><span>Inspections</span></a>
+        {% endif %}
+        <a class="nav-link {{ 'active' if ep == 'comms.centre' or ep == 'licences.notifications' }}" href="{{ url_for('comms.centre') }}">
+          <i class="bi bi-bell"></i><span>Notifications</span></a>
+        {% if current_user.role in ['AUTHORITY','AUDITOR'] %}
+        <a class="nav-link {{ 'active' if ep == 'comms.whatsapp_desk' }}" href="{{ url_for('comms.whatsapp_desk') }}">
+          <i class="bi bi-whatsapp"></i><span>WhatsApp desk</span></a>
+        {% endif %}
+        <a class="nav-link {{ 'active' if ep == 'admin.audit_trail' }}" href="{{ url_for('admin.audit_trail') }}">
+          <i class="bi bi-shield-check"></i><span>Audit trail</span></a>
+        <a class="nav-link {{ 'active' if ep == 'admin.reports_page' }}" href="{{ url_for('admin.reports_page') }}">
+          <i class="bi bi-bar-chart-line"></i><span>Reports</span></a>
+      </div>
+    </div>
+    <div class="sidebar-foot">
+      <div class="user-card">
+        <span class="avatar">{{ current_user.name[:2]|upper }}</span>
+        <div class="user-meta">
+          <div class="user-name">{{ current_user.name }}</div>
+          <div class="user-role">{{ current_user.role|title }} · v{{ VERSION }}</div>
+        </div>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="icon-btn" type="submit" title="Sign out" aria-label="Sign out"><i class="bi bi-box-arrow-right"></i></button>
+        </form>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <form class="topbar-search" action="{{ url_for('main.search') }}" method="get" role="search">
+        <i class="bi bi-search"></i>
+        <input type="search" name="q" class="form-control" placeholder="Search licences, holders, batches…"
+               aria-label="Global search" value="{{ q if ep == 'main.search' else '' }}">
+        <kbd class="search-kbd">/</kbd>
+      </form>
+      <div class="topbar-actions">
+        <span class="badge band-grey d-none d-md-inline-block" title="{{ BANNER }}">{{ NOTIFY_MODE|upper }} mode</span>
+        <a class="icon-btn" href="{{ url_for('main.help_page') }}" title="Help"><i class="bi bi-question-circle"></i></a>
+        <span class="avatar avatar-sm">{{ current_user.name[:2]|upper }}</span>
+      </div>
+    </header>
+    <main id="main" class="content">
+{% else %}
+<main class="auth-main">
+{% endif %}
+{% block content %}{% endblock %}
+{% if current_user.is_authenticated %}
+    </main>
+    <footer class="app-footer">Tann's Tracker v2 · {{ VERSION }} · synthetic demo data only</footer>
+  </div>
+</div>
+{% else %}
+</main>
+{% endif %}
+<div class="toast-container position-fixed top-0 end-0 p-3" aria-live="polite" aria-atomic="true">
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}
+  <div class="toast toast-flash toast-{{ cat }} show" role="status" data-delay="{{ 9000 if cat == 'danger' else 5500 }}">
+    <div class="toast-body">
+      <i class="bi {{ {'success':'bi-check-circle-fill','danger':'bi-x-circle-fill','warning':'bi-exclamation-triangle-fill','info':'bi-info-circle-fill'}.get(cat,'bi-info-circle-fill') }}"></i>
+      <span>{{ m }}</span>
+      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+  {% endfor %}{% endwith %}
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% if ep == 'main.dashboard' %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}New inspection · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 4 · Inspections</div><h1>Record a physical count</h1>
+  <p>Variance against the book stock is computed on save; each out-of-tolerance line raises a STOCK_VARIANCE flag.</p></div>
+  <div class="page-head-actions"><a class="btn btn-ghost" href="{{ url_for('ops.inspections') }}">Back</a></div>
+</div>
+<form method="post" class="card"><div class="card-body">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3 mb-3">
+    <div class="col-md-6"><label class="form-label">Holder</label>
+      <select name="company_id" class="form-select" required>
+        {% for c in companies %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label">Date</label>
+      <input name="date" type="date" class="form-control" required value="{{ today }}"></div>
+  </div>
+  <fieldset class="form-section"><div class="form-section-title"><i class="bi bi-box"></i> Physical quantity by substance</div>
+    <div class="row g-2">
+      {% for s in substances %}<div class="col-md-4">
+        <label class="form-label">{{ s.inn_name }} ({{ s.unit }})</label>
+        <input name="count_{{ s.id }}" type="number" step="any" class="form-control" placeholder="Leave blank to skip">
+      </div>{% endfor %}
+    </div></fieldset>
+  <fieldset class="form-section"><div class="form-section-title"><i class="bi bi-journal-text"></i> Findings</div>
+    <textarea name="findings" class="form-control" rows="4" placeholder="Observations from the inspection"></textarea></fieldset>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Save inspection</button>
+    <a class="btn btn-ghost" href="{{ url_for('ops.inspections') }}">Cancel</a>
+  </div>
+</div></form>
+{% endblock %}

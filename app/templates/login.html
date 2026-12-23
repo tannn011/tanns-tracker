@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Sign in · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <section class="auth-brand">
+    <div>
+      <div class="brand-mark brand-mark-lg"><i class="bi bi-shield-plus"></i></div>
+      <h1>Licence &amp; movement control, with rules that actually enforce.</h1>
+      <p>Phase 1 of a B.Pharm research prototype for narcotic-drug compliance monitoring. Synthetic data only.</p>
+      <ul class="auth-features">
+        <li><i class="bi bi-check-circle-fill"></i> Role-scoped access and bcrypt passwords</li>
+        <li><i class="bi bi-check-circle-fill"></i> Mandatory TOTP for Authority users</li>
+        <li><i class="bi bi-check-circle-fill"></i> Hash-chained audit log and 15-minute sessions</li>
+      </ul>
+    </div>
+    <div class="auth-brand-foot"><div class="notice">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <div><strong>Training prototype.</strong> Not an official government system.</div>
+    </div></div>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-panel-head"><h2>Welcome back</h2><p>Sign in to continue.</p></div>
+    {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}
+    <div class="alert alert-{{ 'danger' if cat == 'danger' else 'info' }} py-2">{{ m }}</div>{% endfor %}{% endwith %}
+    <form method="post" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3"><label class="form-label" for="email">E-mail address</label>
+        <div class="input-icon"><i class="bi bi-envelope"></i>
+          <input id="email" name="email" type="email" class="form-control" required autofocus autocomplete="username"></div></div>
+      <div class="mb-3"><label class="form-label" for="password">Password</label>
+        <div class="input-icon"><i class="bi bi-lock"></i>
+          <input id="password" name="password" type="password" class="form-control" required autocomplete="current-password"></div></div>
+      <button class="btn btn-primary w-100 btn-lg" type="submit">Sign in <i class="bi bi-arrow-right"></i></button>
+    </form>
+    <div class="auth-divider"><span>Demo accounts</span></div>
+    <p class="small muted mb-2">Password for all: <code>Demo@1234</code>. Authority accounts also need the TOTP secret printed by <code>seed.py</code>.</p>
+    <div class="demo-grid">
+      {% for role, label, email in [
+        ('Authority','Main officer · Tanush','tanush@demo.local'),
+        ('Authority','Staff · Gaurav','gaurav@demo.local'),
+        ('Authority','Staff · Gauri','gauri@demo.local'),
+        ('Authority','Staff · Akshay','akshay@demo.local'),
+        ('Authority','Staff · Revan','revan@demo.local'),
+        ('Company','Ketana Pharma Labs','ketana@demo.local'),
+        ('Company','Pratiksha Medical Institute','pratiksha@demo.local'),
+        ('Company','Tushar Lifesciences','tushar@demo.local'),
+        ('Company','Akanksha Jadhav','akanksha@demo.local'),
+        ('Auditor','Read-only inspector','auditor@demo.local')] %}
+      <button type="button" class="demo-account" data-demo-email="{{ email }}">
+        <span><span class="demo-role">{{ role }} · {{ label }}</span><span class="demo-email">{{ email }}</span></span>
+        <i class="bi bi-arrow-up-right"></i>
+      </button>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('[data-demo-email]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelector('#email').value = b.dataset.demoEmail;
+    document.querySelector('#password').value = 'Demo@1234';
+    document.querySelector('button[type=submit]').focus();
+  });
+});
+</script>
+{% endblock %}

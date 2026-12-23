@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Inspections · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 4 · Inspections</div><h1>Physical stock inspections</h1>
+  <p>Auditors record a physical count; the system computes variance against book stock and raises flags.</p></div>
+  <div class="page-head-actions">
+    {% if current_user.role == 'AUDITOR' %}<a class="btn btn-primary" href="{{ url_for('ops.new_inspection') }}"><i class="bi bi-plus-lg"></i> New inspection</a>{% endif %}
+  </div>
+</div>
+<div class="table-shell"><div class="table-toolbar"><div>
+  <div class="toolbar-title">Inspections</div><div class="toolbar-sub">{{ rows|length }} recorded</div></div></div>
+  <div class="table-responsive"><table class="table"><thead><tr><th>Date</th><th>Holder</th><th>Auditor</th><th>Findings</th><th>Counts</th></tr></thead>
+    <tbody>{% for i in rows %}<tr>
+      <td class="cell-nowrap">{{ i.date.strftime('%d %b %Y') }}</td><td>{{ i.company.name }}</td>
+      <td>{{ i.auditor.name }}</td><td class="cell-muted">{{ i.findings or '—' }}</td>
+      <td><pre class="small mb-0">{{ i.variance_json }}</pre></td>
+    </tr>{% else %}<tr><td colspan="5"><div class="empty-state"><i class="bi bi-clipboard-check"></i>
+      <h6>No inspections</h6><p>An Auditor can record the first physical count.</p></div></td></tr>{% endfor %}
+    </tbody></table></div></div>
+{% endblock %}

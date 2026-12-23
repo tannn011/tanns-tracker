@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}WhatsApp desk · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 5 · Communication</div><h1>WhatsApp desk</h1>
+  <p>Open a prepared message in WhatsApp (click-to-chat), or send automatically when Twilio sandbox is configured.</p></div>
+  <div class="page-head-actions"><a class="btn btn-ghost" href="{{ url_for('comms.outbox') }}">Outbox</a></div>
+</div>
+<div class="notice notice-info mb-3"><i class="bi bi-info-circle-fill"></i>
+  <div>Click <strong>Open WhatsApp</strong>, press Send inside WhatsApp, then click <strong>Mark sent</strong> here. No API key needed for the demo.</div>
+</div>
+<div class="table-shell"><div class="table-toolbar"><div>
+  <div class="toolbar-title">Messages ready for WhatsApp</div><div class="toolbar-sub">{{ rows|length }} in-app notices</div></div></div>
+  <div class="table-responsive"><table class="table"><thead><tr><th>When</th><th>Recipient</th><th>Template</th><th>Message</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>{% for r in rows %}<tr>
+      <td class="cell-nowrap cell-muted">{{ r.n.created_at.strftime('%d %b %H:%M') }}</td>
+      <td>{% for c in r.contacts %}<div class="cell-muted">{{ c.contact_name }} · <code>{{ c.phone }}</code></div>{% else %}<div class="cell-muted">No contact</div>{% endfor %}</td>
+      <td><code>{{ r.n.template_code }}</code></td>
+      <td class="break-word" style="max-width:340px"><pre class="small mb-0">{{ r.n.body }}</pre></td>
+      <td>{% if r.sent %}<span class="badge band-green">Marked sent</span>{% elif r.links %}<span class="badge band-amber">Ready</span>{% else %}<span class="badge band-grey">Needs contact</span>{% endif %}</td>
+      <td><div class="d-flex gap-1 flex-wrap">
+        {% for link in r.links %}<a class="btn btn-sm btn-success" href="{{ link.url }}" target="_blank" rel="noopener">
+          <i class="bi bi-whatsapp"></i> {{ link.name }}</a>{% endfor %}
+        {% if current_user.role == 'AUTHORITY' and r.contacts and not r.sent %}
+        <form method="post" action="{{ url_for('comms.mark_whatsapp_sent') }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="nid" value="{{ r.n.id }}">
+          <button class="btn btn-sm btn-outline-primary">Mark sent</button></form>{% endif %}
+      </div></td>
+    </tr>{% endfor %}
+    </tbody></table></div></div>
+{% endblock %}

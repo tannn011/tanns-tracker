@@ -1,0 +1,18 @@
+# Phase 1 dependencies (install with: pip install -r requirements.txt)
+Flask==3.0.3
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-WTF==1.2.1
+Flask-Migrate==4.1.0
+Alembic==1.20.1
+SQLAlchemy==2.0.30
+bcrypt==5.1.0
+pyotp==2.12.5
+Faker==40.83.0
+Flask-Limiter==4.1.1
+APScheduler==3.11.0
+pytest==8.2.0
+reportlab==4.2.0
+qrcode==8.3.1
+python-dotenv
+psycopg2-binary

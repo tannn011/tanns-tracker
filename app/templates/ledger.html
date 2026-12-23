@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Ledger · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 3 · Inventory &amp; movement</div>
+  <h1>Transaction ledger</h1><p>Every movement is checked by the rule engine before it is saved.</p></div>
+  <div class="page-head-actions">
+    <a class="btn btn-ghost" href="{{ url_for('ledger.stock') }}"><i class="bi bi-box"></i> Stock balance</a>
+    {% if current_user.role in ['COMPANY','AUTHORITY'] %}
+    <a class="btn btn-primary" href="{{ url_for('ledger.new_transaction') }}"><i class="bi bi-plus-lg"></i> Record transaction</a>
+    {% endif %}
+  </div>
+</div>
+<form class="filter-bar" method="get"><div class="row g-2 align-items-end">
+  <div class="col-md-3"><label class="form-label">Substance</label>
+    <select name="substance" class="form-select" data-autosubmit>
+      <option value="">All substances</option>
+      {% for s in substances %}<option value="{{ s.id }}">{{ s.inn_name }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-2"><label class="form-label">Type</label>
+    <select name="type" class="form-select" data-autosubmit>
+      <option value="">All types</option>
+      {% for t in ['MANUFACTURE','PURCHASE','SALE','IMPORT','EXPORT','WASTAGE','DESTRUCTION','ADJUSTMENT'] %}
+      <option {{ 'selected' if request.args.get('type') == t }}>{{ t }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-2"><label class="form-label">Status</label>
+    <select name="status" class="form-select" data-autosubmit>
+      <option value="">All statuses</option>
+      {% for s in ['PENDING','CONFIRMED','REJECTED','FLAGGED'] %}
+      <option {{ 'selected' if request.args.get('status') == s }}>{{ s }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-2"><label class="form-label">From</label>
+    <input name="from" type="date" class="form-control" value="{{ request.args.get('from','') }}"></div>
+  <div class="col-md-2"><label class="form-label">To</label>
+    <input name="to" type="date" class="form-control" value="{{ request.args.get('to','') }}"></div>
+  <div class="col-md-1"><button class="btn btn-primary w-100" type="submit"><i class="bi bi-funnel"></i></button></div>
+</div></form>
+<div class="table-shell"><div class="table-toolbar"><div>
+  <div class="toolbar-title">Movements</div><div class="toolbar-sub">{{ rows|length }} transaction{{ '' if rows|length == 1 else 's' }}</div>
+</div></div><div class="table-responsive"><table class="table">
+  <thead><tr><th>No</th><th>Date</th><th>Owner</th><th>Substance</th><th>Qty</th><th>Type</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for t in rows %}<tr>
+    <td><code>{{ t.txn_no }}</code></td>
+    <td class="cell-nowrap">{{ t.date_time.strftime('%d %b %Y') }}</td>
+    <td>{{ t.owner.name if t.owner else '—' }}</td>
+    <td>{{ t.substance.inn_name }}</td>
+    <td class="cell-nowrap">{{ '%g'|format(t.quantity) }} {{ t.unit }}</td>
+    <td>{{ t.type }}</td>
+    <td><span class="badge {{ 'band-green' if t.status == 'CONFIRMED' else ('band-red' if t.status == 'REJECTED' else 'band-amber') }}">{{ t.status }}</span></td>
+    <td class="text-end"><a class="btn btn-sm btn-ghost" href="{{ url_for('ledger.detail', tid=t.id) }}">Open</a></td>
+  </tr>{% else %}<tr><td colspan="8"><div class="empty-state"><i class="bi bi-journal-x"></i>
+    <h6>No transactions</h6><p>Record one, or clear the filters.</p></div></td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

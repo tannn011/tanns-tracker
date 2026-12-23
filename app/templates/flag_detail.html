@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Flag #{{ flag.id }} · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 4 · Flags</div>
+  <h1>Flag #{{ flag.id }} <span class="badge {{ 'band-green' if flag.status == 'RESOLVED' else 'band-amber' }}">{{ flag.status }}</span></h1>
+  <p><code>{{ flag.code }}</code> · {{ flag.severity }} · raised by {{ flag.raised_by }}</p></div>
+  <div class="page-head-actions"><a class="btn btn-ghost" href="{{ url_for('ops.flags') }}">Back to flags</a></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-8"><div class="card"><div class="card-header"><div class="card-title-sm">Reason</div></div>
+    <div class="card-body"><p class="mb-0">{{ flag.reason }}</p>
+      <dl class="kv mt-3">
+        <dt>Entity</dt><dd>{{ flag.entity_type }} #{{ flag.entity_id }}</dd>
+        <dt>Raised</dt><dd>{{ flag.created_at.strftime('%d %b %Y %H:%M') }}</dd>
+        <dt>Resolution note</dt><dd>{{ flag.resolution_note or '—' }}</dd>
+      </dl></div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-header"><div class="card-title-sm">Workflow</div></div>
+    <div class="card-body">
+      {% if current_user.role == 'AUTHORITY' %}
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select mb-2">
+          {% for s in ['OPEN','UNDER_REVIEW','RESOLVED','ESCALATED'] %}<option {{ 'selected' if flag.status == s }}>{{ s }}</option>{% endfor %}
+        </select>
+        <label class="form-label">Resolution note</label>
+        <textarea name="resolution_note" class="form-control mb-2" rows="3">{{ flag.resolution_note or '' }}</textarea>
+        <button class="btn btn-primary w-100" type="submit">Save review</button>
+      </form>
+      {% else %}<p class="muted small mb-0">You have read-only access to flag reviews.</p>{% endif %}
+    </div></div></div>
+</div>
+{% endblock %}

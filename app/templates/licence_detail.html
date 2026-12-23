@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ lic.licence_no }} · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">Licence record</div>
+    <h1><code>{{ lic.licence_no }}</code> <span class="badge {{ colour(lic.status) }}">{{ lic.status }}</span></h1>
+    <p>{{ lic.company.name }} · {{ lic.category|replace('_',' ')|title }}</p></div>
+  <div class="page-head-actions">
+    {% if current_user.role == 'AUTHORITY' %}
+    <a class="btn btn-outline-primary" href="{{ url_for('licences.edit', lid=lic.id) }}"><i class="bi bi-pencil"></i> Edit</a>
+    {% endif %}
+    <a class="btn btn-ghost" href="{{ url_for('licences.list_licences') }}">Back to register</a>
+  </div>
+</div>
+{% set days = (lic.valid_to - today).days %}
+<div class="metric-strip mb-3">
+  <div class="metric"><span class="m-label">Days</span><span class="m-value">{{ days }}</span></div>
+  <div class="metric"><span class="m-label">Valid from</span><span class="m-value">{{ lic.valid_from.strftime('%d %b %Y') }}</span></div>
+  <div class="metric"><span class="m-label">Valid to</span><span class="m-value">{{ lic.valid_to.strftime('%d %b %Y') }}</span></div>
+  <div class="metric"><span class="m-label">Issued</span><span class="m-value">{{ lic.issue_date.strftime('%d %b %Y') }}</span></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card"><div class="card-header"><div class="card-title-sm">Particulars</div></div>
+      <div class="card-body"><dl class="kv">
+        <dt>Holder</dt><dd>{{ lic.company.name }}</dd>
+        <dt>Issuing authority</dt><dd>{{ lic.authority.name }}</dd>
+        <dt>Category</dt><dd>{{ lic.category }}</dd>
+        <dt>Conditions</dt><dd>{{ lic.conditions_text or '—' }}</dd>
+        <dt>Status</dt><dd><span class="badge {{ colour(lic.status) }}">{{ lic.status }}</span> · derived by status engine</dd>
+      </dl></div>
+    </div>
+
+    <div class="card mt-3"><div class="card-header"><div class="card-title-sm">Covered substances &amp; limits</div></div>
+      <div class="table-responsive"><table class="table">
+        <thead><tr><th>Substance</th><th>Category</th><th>Annual limit</th><th>Possession limit</th></tr></thead>
+        <tbody>{% for c in covered %}
+          <tr><td class="cell-strong">{{ c.substance.inn_name }}</td><td>{{ c.substance.category }}</td>
+            <td>{{ c.annual_limit if c.annual_limit is not none else '—' }}</td>
+            <td>{{ c.possession_limit if c.possession_limit is not none else '—' }}</td></tr>
+        {% else %}<tr><td colspan="4"><div class="empty-state py-4"><i class="bi bi-capsule"></i><h6>No substances listed</h6><p>Edit the licence to add coverage.</p></div></td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+
+    {% if current_user.role == 'AUTHORITY' %}
+    <div class="card mt-3"><div class="card-header"><div class="card-title-sm">Authority action</div>
+      <div class="card-sub">A reason is mandatory for suspension or cancellation; everything is audited</div></div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('licences.change_status', lid=lic.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-3"><label class="form-label" for="status">New status</label>
+              <select id="status" name="status" class="form-select form-select-sm">
+                <option>SUSPENDED</option><option>CANCELLED</option><option value="ACTIVE">ACTIVE (recompute)</option>
+              </select></div>
+            <div class="col-md-3"><label class="form-label" for="remarks">Reason</label>
+              <input id="remarks" name="remarks" class="form-control form-control-sm" placeholder="Mandatory for suspend/cancel"></div>
+            <div class="col-md-3"><label class="form-label" for="sig_meaning">Signature meaning</label>
+              <input id="sig_meaning" name="signature_meaning" class="form-control form-control-sm" value="Suspend or cancel licence"></div>
+            <div class="col-md-3"><label class="form-label" for="sig_pw">Confirm password</label>
+              <input id="sig_pw" name="signature_password" type="password" class="form-control form-control-sm" autocomplete="current-password"></div>
+          </div>
+          <div class="form-actions mt-2">
+            <button class="btn btn-warning btn-sm" data-confirm="Apply this status change?">Apply with signature</button>
+            <span class="filter-hint">Suspend/cancel requires an electronic signature.</span>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card mt-3"><div class="card-header"><div class="card-title-sm">Linked renewals</div></div>
+      <div class="table-responsive"><table class="table"><thead><tr><th>Applied</th><th>Stage</th><th>Remarks</th></tr></thead>
+        <tbody>{% for r in renewals %}<tr><td class="cell-nowrap">{{ r.applied_on.strftime('%d %b %Y') }}</td>
+          <td><span class="badge band-grey">{{ r.stage }}</span></td><td class="cell-muted">{{ r.remarks or '—' }}</td></tr>
+        {% else %}<tr><td colspan="3"><div class="empty-state py-4"><i class="bi bi-arrow-repeat"></i><h6>No renewals</h6><p>Workflow arrives in Phase 5.</p></div></td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card h-100"><div class="card-header"><div class="card-title-sm">History timeline</div>
+      <div class="card-sub">Audit events for this licence · newest first</div></div>
+      <div class="card-body"><ul class="timeline">
+        {% for h in history %}<li>
+          <div class="t-when">{{ h.ts.strftime('%d %b %Y %H:%M') }}</div>
+          <div class="t-title">{{ h.action }}</div>
+          {% if h.after_json %}<div class="t-meta">{{ h.after_json }}</div>{% endif %}
+          {% if h.before_json %}<div class="t-meta muted">Before: {{ h.before_json }}</div>{% endif %}
+        </li>{% else %}<li><div class="t-meta">No history yet.</div></li>{% endfor %}
+      </ul></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

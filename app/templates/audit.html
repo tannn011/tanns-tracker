@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Audit trail · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 6 · Governance</div><h1>Audit trail</h1>
+  <p>Append-only, hash-chained events with ALCOA+ attribution. Verify integrity at any time.</p></div>
+  <div class="page-head-actions">
+    <form method="post" action="{{ url_for('admin.audit_verify') }}" class="m-0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-primary"><i class="bi bi-shield-check"></i> Verify chain integrity</button></form>
+  </div>
+</div>
+{% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}
+<div class="alert alert-{{ 'danger' if cat == 'danger' else 'success' }} py-2">{{ m }}</div>{% endfor %}{% endwith %}
+<form class="filter-bar" method="get"><div class="row g-2 align-items-end">
+  <div class="col-md-4"><label class="form-label">Action</label>
+    <select name="action" class="form-select form-select-sm" data-autosubmit>
+      <option value="">All actions</option>
+      {% for a in actions %}<option {{ 'selected' if request.args.get('action') == a }}>{{ a }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-3"><label class="form-label">Actor</label>
+    <select name="actor" class="form-select form-select-sm" data-autosubmit>
+      <option value="">All actors</option>
+      {% for u in users %}<option value="{{ u.id }}" {{ 'selected' if request.args.get('actor') == u.id|string }}>{{ u.name }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-3"><label class="form-label">Entity</label>
+    <input name="entity" class="form-control form-control-sm" value="{{ request.args.get('entity','') }}" placeholder="licence, txn, renewal…"></div>
+  <div class="col-md-2"><a class="btn btn-ghost btn-sm w-100" href="{{ url_for('admin.audit_trail') }}">Clear</a></div>
+</div></form>
+<div class="table-shell"><div class="table-toolbar"><div>
+  <div class="toolbar-title">Entries</div><div class="toolbar-sub">{{ rows|length }} shown (latest 500)</div></div></div>
+  <div class="table-responsive"><table class="table"><thead><tr>
+    <th>#</th><th>Timestamp</th><th>Actor</th><th>Action</th><th>Entity</th><th>Before → After</th><th>IP</th><th>Hash</th>
+  </tr></thead><tbody>{% for a in rows %}<tr>
+    <td class="cell-muted">{{ a.id }}</td>
+    <td class="cell-nowrap cell-muted">{{ a.ts.strftime('%d %b %Y %H:%M:%S') }}</td>
+    <td>{{ a.user.name if a.user else 'system' }}</td>
+    <td><span class="badge band-grey">{{ a.action }}</span></td>
+    <td class="cell-muted">{{ a.entity or '—' }}{% if a.entity_id %} #{{ a.entity_id }}{% endif %}</td>
+    <td class="break-word" style="max-width:360px">
+      {% if a.before_json %}<span class="muted">{{ a.before_json[:90] }}</span> → {% endif %}{{ (a.after_json or '—')[:120 ] }}</td>
+    <td class="cell-muted">{{ a.ip or '—' }}</td>
+    <td><code title="prev: {{ a.prev_hash }}">{{ a.hash[:12] }}…</code></td>
+  </tr>{% else %}<tr><td colspan="8"><div class="empty-state"><i class="bi bi-shield-check"></i>
+    <h6>No audit entries</h6><p>Actions are recorded here as they happen.</p></div></td></tr>{% endfor %}
+  </tbody></table></div></div>
+<div class="form-text mt-2">CLI: <code>flask audit verify</code> and <code>flask audit tamper-demo</code>.</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Quotas · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 4 · Compliance</div><h1>Quotas</h1>
+  <p>Allotted quantities per holder and substance, with live utilisation from confirmed movements.</p></div></div>
+<div class="table-shell"><div class="table-toolbar"><div>
+  <div class="toolbar-title">Allotments</div><div class="toolbar-sub">{{ rows|length }} quota{{ '' if rows|length == 1 else 's' }}</div>
+</div></div><div class="table-responsive"><table class="table">
+  <thead><tr><th>Holder</th><th>Substance</th><th>Year</th><th>Allotted</th><th>Used</th><th>Utilisation</th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td>{{ r.q.company.name }}</td><td>{{ r.q.substance.inn_name }}</td><td>{{ r.q.period_year }}</td>
+    <td class="cell-nowrap">{{ '%g'|format(r.q.allotted_qty) }}</td>
+    <td class="cell-nowrap">{{ '%g'|format(r.used) }}</td>
+    <td style="min-width:180px"><div class="d-flex justify-content-between small mb-1">
+      <span class="badge {{ 'band-red' if r.pct > 100 else ('band-amber' if r.pct >= 80 else 'band-green') }}">{{ 'OVER' if r.pct > 100 else ('WATCH' if r.pct >= 80 else 'OK') }}</span>
+      <span>{{ '%.1f'|format(r.pct) }}%</span></div>
+      <div class="progress"><div class="progress-bar {{ 'bg-danger' if r.pct > 100 else ('bg-warning' if r.pct >= 80 else 'bg-success') }}"
+        style="width: {{ [r.pct, 100]|min }}%"></div></div>
+    </td></tr>{% else %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-speedometer2"></i>
+      <h6>No quotas</h6><p>An Authority user can allot one below.</p></div></td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% if current_user.role == 'AUTHORITY' %}
+<div class="card mt-3"><div class="card-header"><div class="card-title-sm">Allot a quota</div></div>
+  <div class="card-body"><form method="post" action="{{ url_for('ops.new_quota') }}" class="row g-2 align-items-end">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-3"><label class="form-label">Holder</label><select name="company_id" class="form-select form-select-sm">
+      {% for c in companies %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><label class="form-label">Substance</label><select name="substance_id" class="form-select form-select-sm">
+      {% for s in substances %}<option value="{{ s.id }}">{{ s.inn_name }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><label class="form-label">Year</label><input name="period_year" type="number" class="form-control form-control-sm" value="{{ today.year }}"></div>
+    <div class="col-md-2"><label class="form-label">Quantity</label><input name="allotted_qty" type="number" step="any" class="form-control form-control-sm" required></div>
+    <div class="col-md-2"><button class="btn btn-primary btn-sm w-100" type="submit">Save quota</button></div>
+  </form></div></div>
+{% endif %}
+{% endblock %}

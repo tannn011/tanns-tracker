@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Set up TOTP · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="auth-shell auth-shell-sm">
+  <section class="auth-panel">
+    <div class="auth-icon"><i class="bi bi-shield-lock"></i></div>
+    <h2>Set up two-factor authentication</h2>
+    <p class="muted small">Authority accounts require TOTP. Add this secret to an authenticator app, then enter the 6-digit code to finish signing in.</p>
+    <div class="notice notice-info mb-3"><i class="bi bi-key"></i>
+      <div><strong>Secret:</strong> <code class="break-word">{{ secret }}</code><br>
+      <span class="small">Issuer URI: <code class="break-word">{{ uri }}</code></span></div>
+    </div>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input name="code" class="form-control code-input mb-3" maxlength="6" inputmode="numeric"
+             pattern="[0-9]*" required autofocus placeholder="••••••" aria-label="Six-digit code">
+      <button class="btn btn-primary w-100 btn-lg" type="submit">Confirm and sign in</button>
+    </form>
+    <div class="text-center mt-3"><a class="small" href="{{ url_for('auth.login') }}">Back to sign in</a></div>
+  </section>
+</div>
+{% endblock %}

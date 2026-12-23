@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Verify code · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="auth-shell auth-shell-sm">
+  <section class="auth-panel">
+    <div class="auth-icon"><i class="bi bi-shield-check"></i></div>
+    <h2>Two-factor verification</h2>
+    <p class="muted small">Enter the current 6-digit code from your authenticator app.</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input name="code" class="form-control code-input mb-3" maxlength="6" inputmode="numeric"
+             pattern="[0-9]*" required autofocus placeholder="••••••" aria-label="Six-digit code">
+      <button class="btn btn-primary w-100 btn-lg" type="submit">Verify <i class="bi bi-check2"></i></button>
+    </form>
+    <div class="text-center mt-3"><a class="small" href="{{ url_for('auth.login') }}">Back to sign in</a></div>
+  </section>
+</div>
+{% endblock %}

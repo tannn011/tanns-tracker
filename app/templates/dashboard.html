@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">Phase 7 · Compliance overview</div><h1>Dashboard</h1>
+    <p>Role-scoped view · {{ today.strftime('%d %b %Y') }} · {{ BANNER }}</p></div>
+  {% if current_user.role == 'AUTHORITY' %}
+  <div class="page-head-actions">
+    <form method="post" action="{{ url_for('licences.run_job') }}" class="m-0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-primary"><i class="bi bi-play-circle"></i> Run daily check</button></form>
+  </div>
+  {% endif %}
+</div>
+
+<div class="kpi-grid">
+  <a class="kpi is-primary" href="{{ url_for('licences.list_licences') }}">
+    <div class="kpi-top"><span class="kpi-label">Licences</span><span class="kpi-icon"><i class="bi bi-collection"></i></span></div>
+    <div class="kpi-value">{{ stats.licences }}</div><div class="kpi-sub">Visible to your role</div>
+    <div class="kpi-foot"><span>Open register</span><i class="bi bi-arrow-right"></i></div></a>
+  <a class="kpi is-success" href="{{ url_for('licences.list_licences', status='ACTIVE') }}">
+    <div class="kpi-top"><span class="kpi-label">Active</span><span class="kpi-icon"><i class="bi bi-patch-check"></i></span></div>
+    <div class="kpi-value">{{ stats.active }}</div><div class="kpi-sub">In force today</div>
+    <div class="kpi-foot"><span>View active</span><i class="bi bi-arrow-right"></i></div></a>
+  <a class="kpi is-warning" href="{{ url_for('licences.list_licences', status='EXPIRING') }}">
+    <div class="kpi-top"><span class="kpi-label">Expiring ≤90 days</span><span class="kpi-icon"><i class="bi bi-hourglass-split"></i></span></div>
+    <div class="kpi-value">{{ stats.expiring_90 }}</div><div class="kpi-sub">Renewal window approaching</div>
+    <div class="kpi-foot"><span>View expiring</span><i class="bi bi-arrow-right"></i></div></a>
+  <a class="kpi is-danger" href="{{ url_for('ops.flags') }}">
+    <div class="kpi-top"><span class="kpi-label">Open flags</span><span class="kpi-icon"><i class="bi bi-flag"></i></span></div>
+    <div class="kpi-value">{{ stats.open_flags }}</div><div class="kpi-sub">Rule failures to review</div>
+    <div class="kpi-foot"><span>Open flag queue</span><i class="bi bi-arrow-right"></i></div></a>
+</div>
+
+{% if my_risk %}
+<div class="notice notice-{{ 'danger' if my_risk.band == 'HIGH' else ('warning' if my_risk.band == 'MEDIUM' else 'info') }} mb-3">
+  <i class="bi bi-shield-exclamation"></i>
+  <div><strong>Your holder risk score: {{ my_risk.score }}/100 ({{ my_risk.band }}).</strong>
+    {% for item in my_risk.breakdown %}{{ item.factor }}: +{{ item.points }} ({{ item.why }}); {% else %}No risk factors currently.{% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="card mb-3"><div class="card-body py-2 d-flex flex-wrap gap-4 align-items-center small">
+  <span class="muted">Role <strong class="ms-1">{{ current_user.role }}</strong></span>
+  <span class="muted">Companies visible <strong class="ms-1">{{ stats.companies }}</strong></span>
+  <span class="muted">Transactions visible <strong class="ms-1">{{ stats.transactions }}</strong></span>
+  {% if my_risk %}<span class="muted">Risk score <strong class="ms-1">{{ my_risk.score }} ({{ my_risk.band }})</strong></span>{% endif %}
+  <span class="muted ms-auto"><span class="badge band-grey">{{ NOTIFY_MODE|upper }} mode</span></span>
+</div></div>
+
+<div class="row g-3 mt-1">
+  <div class="col-xl-7">
+    <div class="card h-100"><div class="card-header">
+      <div><div class="card-title-sm">Expiry forecast</div><div class="card-sub">Licences expiring per month, next 12 months</div></div>
+      <span class="pill-muted">12 months</span></div>
+      <div class="card-body"><div class="chart-wrap"><div class="chart-skeleton skeleton"></div><canvas id="forecastChart"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="card h-100"><div class="card-header">
+      <div><div class="card-title-sm">Quota utilisation</div><div class="card-sub">Percentage of current-year allotment by substance</div></div>
+      <a class="btn btn-sm btn-ghost" href="{{ url_for('ops.quotas') }}">Quotas</a></div>
+      <div class="card-body"><div class="chart-wrap"><div class="chart-skeleton skeleton"></div><canvas id="quotaChart"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-xl-4">
+    <div class="card h-100"><div class="card-header"><div class="card-title-sm">Flags by severity</div></div>
+      <div class="card-body">
+        {% for label, cls in [('HIGH','band-red'),('MEDIUM','band-amber'),('LOW','band-grey')] %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <span class="badge {{ cls }}">{{ label }}</span><strong>{{ severity[label] }}</strong>
+        </div>{% endfor %}
+        <div class="quick-actions mt-3">
+          <a class="quick-action" href="{{ url_for('ops.flags') }}"><i class="bi bi-flag"></i> Review flags <i class="bi bi-chevron-right"></i></a>
+        </div>
+      </div></div>
+  </div>
+  <div class="col-xl-8">
+    <div class="card h-100"><div class="card-header">
+      <div><div class="card-title-sm">Recent movements</div><div class="card-sub">Latest transactions in your scope</div></div>
+      <a class="btn btn-sm btn-ghost" href="{{ url_for('ledger.transactions') }}">Ledger</a></div>
+      <div class="table-responsive"><table class="table"><thead><tr><th>No</th><th>Date</th><th>Substance</th><th>Type</th><th>Qty</th><th>Status</th></tr></thead>
+        <tbody>{% for t in recent %}<tr>
+          <td><code>{{ t.txn_no }}</code></td><td class="cell-nowrap">{{ t.date_time.strftime('%d %b %Y') }}</td>
+          <td>{{ t.substance.inn_name }}</td><td>{{ t.type }}</td>
+          <td class="cell-nowrap">{{ '%g'|format(t.quantity) }} {{ t.unit }}</td>
+          <td><span class="badge {{ 'band-green' if t.status == 'CONFIRMED' else 'band-amber' }}">{{ t.status }}</span></td>
+        </tr>{% else %}<tr><td colspan="6"><div class="empty-state py-4"><i class="bi bi-journal-x"></i><h6>No movements</h6><p>Record a transaction to see it here.</p></div></td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+  </div>
+</div>
+
+{% if leaderboard is not none %}
+<div class="card mt-3"><div class="card-header">
+  <div><div class="card-title-sm">Holder risk leaderboard</div>
+    <div class="card-sub">Explainable 0–100 score from flags, quota, reciprocity, wastage, late renewals and inspection variance (weights in config)</div></div>
+  <span class="pill-muted">Authority only</span></div>
+  <div class="table-responsive"><table class="table"><thead><tr><th>Holder</th><th>Score</th><th>Band</th><th>Why this score</th></tr></thead>
+    <tbody>{% for r in leaderboard %}<tr>
+      <td class="cell-strong">{{ r.company.name }}</td>
+      <td class="cell-strong">{{ r.score }}</td>
+      <td><span class="badge {{ 'band-red' if r.band == 'HIGH' else ('band-amber' if r.band == 'MEDIUM' else 'band-green') }}">{{ r.band }}</span></td>
+      <td class="cell-muted">{% for item in r.breakdown %}{{ item.factor }} +{{ item.points }} ({{ item.why }}); {% else %}No active risk factors{% endfor %}</td>
+    </tr>{% endfor %}</tbody></table></div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  document.querySelectorAll('.chart-skeleton').forEach(function (el) { el.remove(); });
+  if (!window.Chart) return;
+  new Chart(document.getElementById('forecastChart'), {
+    type: 'bar',
+    data: { labels: {{ forecast_labels|tojson }},
+      datasets: [{ data: {{ forecast_values|tojson }}, backgroundColor: '#2563eb', borderRadius: 5, maxBarThickness: 32 }] },
+    options: { plugins: { legend: { display: false } },
+      scales: { x: { grid: { display: false } },
+        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#eef1f5' }, border: { display: false } } } }
+  });
+  new Chart(document.getElementById('quotaChart'), {
+    type: 'bar',
+    data: { labels: {{ quota_chart|map(attribute='name')|list|tojson }},
+      datasets: [{ data: {{ quota_chart|map(attribute='pct')|list|tojson }},
+        backgroundColor: '#3b82f6', borderRadius: 5, maxBarThickness: 32 }] },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } },
+      scales: { x: { beginAtZero: true, grid: { color: '#eef1f5' }, border: { display: false } },
+        y: { grid: { display: false } } } }
+  });
+})();
+</script>
+{% endblock %}

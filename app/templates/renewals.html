@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Renewals · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 5 · Renewals</div><h1>Renewal applications</h1>
+  <p>Submitted → Scrutiny → Query raised / replied → Approved or Rejected, with notifications at each stage.</p></div>
+  {% if current_user.role == 'COMPANY' %}<div class="page-head-actions">
+    <a class="btn btn-primary" href="{{ url_for('renewals.apply') }}"><i class="bi bi-plus-lg"></i> Apply for renewal</a>
+  </div>{% endif %}
+</div>
+<div class="table-shell"><div class="table-toolbar"><div>
+  <div class="toolbar-title">Applications</div><div class="toolbar-sub">{{ rows|length }} shown</div></div></div>
+  <div class="table-responsive"><table class="table"><thead><tr><th>Applied</th><th>Licence</th><th>Holder</th><th>Requested validity</th><th>Stage</th><th></th></tr></thead>
+    <tbody>{% for r in rows %}<tr>
+      <td class="cell-nowrap cell-muted">{{ r.applied_on.strftime('%d %b %Y') }}</td>
+      <td><code>{{ r.licence.licence_no }}</code></td><td>{{ r.licence.company.name }}</td>
+      <td class="cell-nowrap">{{ r.requested_validity or '—' }}</td>
+      <td><span class="badge {{ 'band-green' if r.stage == 'APPROVED' else ('band-red' if r.stage == 'REJECTED' else 'band-amber') }}">{{ r.stage }}</span></td>
+      <td class="text-end"><a class="btn btn-sm btn-ghost" href="{{ url_for('renewals.detail', rid=r.id) }}">Open</a></td>
+    </tr>{% else %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-arrow-repeat"></i>
+      <h6>No applications</h6><p>Company users can apply from their licences.</p></div></td></tr>{% endfor %}
+    </tbody></table></div></div>
+{% endblock %}

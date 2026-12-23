@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit licence' if lic else 'New licence' }} · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">Phase 2 · Licensing</div>
+    <h1>{{ 'Edit licence' if lic else 'Issue a licence' }}</h1>
+    <p>Substance coverage and limits are stored with the licence and checked by later rules.</p></div>
+  <div class="page-head-actions"><a class="btn btn-ghost" href="{{ url_for('licences.list_licences') }}">Back to register</a></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <form method="post" class="card">
+      <div class="card-body">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <fieldset class="form-section">
+          <div class="form-section-title"><i class="bi bi-card-heading"></i> Licence identity</div>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label" for="licence_no">Licence number</label>
+              <input id="licence_no" name="licence_no" class="form-control" required
+                     value="{{ form.get('licence_no', lic.licence_no if lic else '') }}"></div>
+            <div class="col-md-6"><label class="form-label" for="category">Category</label>
+              {% set cur_cat = form.get('category', lic.category if lic else '') %}
+              <select id="category" name="category" class="form-select" required>
+                {% for c in ['MANUFACTURE','POSSESSION_SALE','IMPORT','EXPORT','HOSPITAL_PHARMACY'] %}
+                <option {{ 'selected' if cur_cat == c }}>{{ c }}</option>{% endfor %}
+              </select></div>
+            <div class="col-md-6"><label class="form-label" for="company_id">Holder</label>
+              {% set cur_company = form.get('company_id', lic.company_id if lic else '')|string %}
+              <select id="company_id" name="company_id" class="form-select" required>
+                {% for c in companies %}<option value="{{ c.id }}" {{ 'selected' if cur_company == c.id|string }}>{{ c.name }}</option>{% endfor %}
+              </select></div>
+            <div class="col-md-6"><label class="form-label" for="authority_id">Issuing authority</label>
+              {% set cur_auth = form.get('authority_id', lic.issuing_authority_id if lic else '')|string %}
+              <select id="authority_id" name="authority_id" class="form-select" required>
+                {% for a in authorities %}<option value="{{ a.id }}" {{ 'selected' if cur_auth == a.id|string }}>{{ a.name }}</option>{% endfor %}
+              </select></div>
+          </div>
+        </fieldset>
+        <fieldset class="form-section">
+          <div class="form-section-title"><i class="bi bi-calendar-range"></i> Validity</div>
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label" for="issue_date">Issue date</label>
+              <input id="issue_date" type="date" name="issue_date" class="form-control" required
+                     value="{{ form.get('issue_date', lic.issue_date if lic else '') }}"></div>
+            <div class="col-md-4"><label class="form-label" for="valid_from">Valid from</label>
+              <input id="valid_from" type="date" name="valid_from" class="form-control" required
+                     value="{{ form.get('valid_from', lic.valid_from if lic else '') }}"></div>
+            <div class="col-md-4"><label class="form-label" for="valid_to">Valid to</label>
+              <input id="valid_to" type="date" name="valid_to" class="form-control" required
+                     value="{{ form.get('valid_to', lic.valid_to if lic else '') }}"></div>
+          </div>
+        </fieldset>
+        <fieldset class="form-section">
+          <div class="form-section-title"><i class="bi bi-capsule"></i> Substances covered</div>
+          <div class="table-responsive"><table class="table">
+            <thead><tr><th>Cover</th><th>Substance</th><th>Annual limit</th><th>Possession limit</th></tr></thead>
+            <tbody>
+              {% for sub in substances %}
+              {% set existing = lic.covered|selectattr('substance_id','equalto',sub.id)|first if lic else none %}
+              <tr>
+                <td><input class="form-check-input" type="checkbox" name="cover_{{ sub.id }}" value="1"
+                           {{ 'checked' if form.get('cover_' ~ sub.id) or existing }}></td>
+                <td>{{ sub.inn_name }} <div class="cell-muted">{{ sub.unit }}</div></td>
+                <td><input name="annual_{{ sub.id }}" type="number" step="any" class="form-control form-control-sm"
+                           value="{{ form.get('annual_' ~ sub.id, existing.annual_limit if existing and existing.annual_limit is not none else '') }}"></td>
+                <td><input name="possession_{{ sub.id }}" type="number" step="any" class="form-control form-control-sm"
+                           value="{{ form.get('possession_' ~ sub.id, existing.possession_limit if existing and existing.possession_limit is not none else '') }}"></td>
+              </tr>
+              {% endfor %}
+            </tbody></table></div>
+          <div class="form-text">Rule 2 (LICENCE_COVERS_SUBSTANCE) and Rule 6 (possession limit) use this table in later phases.</div>
+        </fieldset>
+        <fieldset class="form-section">
+          <div class="form-section-title"><i class="bi bi-journal-text"></i> Conditions</div>
+          <textarea name="conditions_text" class="form-control" rows="3"
+                    placeholder="Synthetic conditions - verify against real licence text">{{ form.get('conditions_text', lic.conditions_text if lic and lic.conditions_text else '') }}</textarea>
+        </fieldset>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Save licence</button>
+          <a class="btn btn-ghost" href="{{ url_for('licences.list_licences') }}">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="col-lg-4">
+    <div class="card"><div class="card-header"><div class="card-title-sm">Status rules</div></div>
+      <div class="card-body"><ul class="steps">
+        <li class="step"><span class="step-num">1</span><div><div class="s-title">Derived from dates</div>
+          <div class="s-text">ACTIVE over 90 days, EXPIRING inside 90, EXPIRED after valid-to.</div></div></li>
+        <li class="step"><span class="step-num">2</span><div><div class="s-title">Manual decisions win</div>
+          <div class="s-text">Suspended, Cancelled and Renewal Pending are never overwritten by the date engine.</div></div></li>
+        <li class="step"><span class="step-num">3</span><div><div class="s-title">Every change is audited</div>
+          <div class="s-text">Status actions write a hash-chained audit event shown on the detail page.</div></div></li>
+      </ul></div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Flags · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 4 · Compliance</div><h1>Flags</h1>
+  <p>Rule failures raised by the engine, with an OPEN → UNDER_REVIEW → RESOLVED / ESCALATED workflow.</p></div>
+  <div class="page-head-actions">
+    {% if current_user.role == 'AUTHORITY' %}
+    <form method="post" action="{{ url_for('ops.reciprocity_run') }}" class="m-0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-ghost"><i class="bi bi-arrow-repeat"></i> Run reciprocity check</button></form>
+    {% endif %}
+  </div>
+</div>
+<form class="filter-bar" method="get"><div class="row g-2 align-items-end">
+  <div class="col-md-4"><label class="form-label">Code</label>
+    <select name="code" class="form-select form-select-sm" data-autosubmit>
+      <option value="">All codes</option>
+      {% for c in ['LICENCE_VALID_AT_TXN','LICENCE_COVERS_SUBSTANCE','COUNTERPARTY_CATEGORY','NO_NEGATIVE_STOCK','QUOTA_80','QUOTA_100','QUOTA_EXCEEDED','POSSESSION_LIMIT_EXCEEDED','RECIPROCITY_MISMATCH','STOCK_VARIANCE','WASTAGE_HIGH','STRUCTURING_PATTERN','CIRCULAR_TRANSFER','OFF_HOURS_ENTRY'] %}
+      <option {{ 'selected' if request.args.get('code') == c }}>{{ c }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-3"><label class="form-label">Severity</label>
+    <select name="severity" class="form-select form-select-sm" data-autosubmit>
+      <option value="">All</option>{% for s in ['LOW','MEDIUM','HIGH'] %}<option {{ 'selected' if request.args.get('severity') == s }}>{{ s }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-3"><label class="form-label">Status</label>
+    <select name="status" class="form-select form-select-sm" data-autosubmit>
+      <option value="">All</option>{% for s in ['OPEN','UNDER_REVIEW','RESOLVED','ESCALATED'] %}<option {{ 'selected' if request.args.get('status') == s }}>{{ s }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-2"><a class="btn btn-ghost btn-sm w-100" href="{{ url_for('ops.flags') }}">Clear</a></div>
+</div></form>
+<div class="table-shell"><div class="table-toolbar"><div>
+  <div class="toolbar-title">Open and historical flags</div><div class="toolbar-sub">{{ rows|length }} shown</div></div></div>
+  <div class="table-responsive"><table class="table"><thead><tr><th>When</th><th>Code</th><th>Severity</th><th>Entity</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for f in rows %}<tr>
+      <td class="cell-nowrap cell-muted">{{ f.created_at.strftime('%d %b %Y %H:%M') }}</td>
+      <td><code>{{ f.code }}</code></td>
+      <td><span class="badge {{ 'band-red' if f.severity == 'HIGH' else ('band-amber' if f.severity == 'MEDIUM' else 'band-grey') }}">{{ f.severity }}</span></td>
+      <td>{{ f.entity_type }} #{{ f.entity_id }}</td>
+      <td class="cell-muted break-word" style="max-width:360px">{{ f.reason }}</td>
+      <td><span class="badge {{ 'band-green' if f.status == 'RESOLVED' else ('band-red' if f.status == 'ESCALATED' else 'band-amber') }}">{{ f.status }}</span></td>
+      <td class="text-end"><a class="btn btn-sm btn-ghost" href="{{ url_for('ops.flag_detail', fid=f.id) }}">Open</a></td>
+    </tr>{% else %}<tr><td colspan="7"><div class="empty-state"><i class="bi bi-check-circle"></i>
+      <h6>No flags</h6><p>Nothing needs review right now.</p></div></td></tr>{% endfor %}
+    </tbody></table></div></div>
+{% endblock %}

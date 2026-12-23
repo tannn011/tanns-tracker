@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Apply for renewal · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 5 · Renewals</div><h1>Apply for renewal</h1>
+  <p>The licence moves to RENEWAL_PENDING and the Authority is notified automatically.</p></div>
+  <div class="page-head-actions"><a class="btn btn-ghost" href="{{ url_for('renewals.list_renewals') }}">Back</a></div>
+</div>
+<form method="post" enctype="multipart/form-data" class="card"><div class="card-body">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Licence</label>
+      <select name="licence_id" class="form-select" required>
+        {% for l in licences %}<option value="{{ l.id }}">{{ l.licence_no }} · {{ l.category }} · valid to {{ l.valid_to }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-6"><label class="form-label">Requested validity up to</label>
+      <input name="requested_validity" type="date" class="form-control" required></div>
+    <div class="col-md-6"><label class="form-label">Supporting document (PDF, max {{ MAX_UPLOAD_MB }} MB)</label>
+      <input name="attachment" type="file" accept=".pdf" class="form-control"></div>
+    <div class="col-md-6"><label class="form-label">Remarks</label>
+      <input name="remarks" class="form-control" placeholder="Returns reference or notes"></div>
+  </div>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Submit application</button>
+    <a class="btn btn-ghost" href="{{ url_for('renewals.list_renewals') }}">Cancel</a></div>
+</div></form>
+{% endblock %}

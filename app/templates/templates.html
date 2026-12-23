@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Templates · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 5 · Communication</div><h1>Notification templates</h1>
+  <p>Placeholders such as <code>{holder}</code>, <code>{licence_no}</code>, <code>{days_left}</code>, <code>{expiry_date}</code> and <code>{query}</code> are filled on send.</p></div>
+  <div class="page-head-actions"><a class="btn btn-ghost" href="{{ url_for('comms.centre') }}">Back to messages</a></div>
+</div>
+<form method="post" class="card"><div class="card-body">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for key, value in values.items() %}
+  <div class="mb-3"><label class="form-label" for="tpl_{{ key }}"><code>{{ key }}</code></label>
+    <input id="tpl_{{ key }}" name="{{ key }}" class="form-control" value="{{ value }}"></div>
+  {% endfor %}
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Save templates</button></div>
+</div></form>
+{% endblock %}

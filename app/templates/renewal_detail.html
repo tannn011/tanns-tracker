@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Renewal #{{ row.id }} · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 5 · Renewals</div>
+  <h1>Renewal #{{ row.id }} <span class="badge {{ 'band-green' if row.stage == 'APPROVED' else ('band-red' if row.stage == 'REJECTED' else 'band-amber') }}">{{ row.stage }}</span></h1>
+  <p>Licence <code>{{ row.licence.licence_no }}</code> · {{ row.licence.company.name }}</p></div>
+  <div class="page-head-actions"><a class="btn btn-ghost" href="{{ url_for('renewals.list_renewals') }}">Back</a></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card"><div class="card-header"><div class="card-title-sm">Application</div></div>
+      <div class="card-body"><dl class="kv">
+        <dt>Applied on</dt><dd>{{ row.applied_on.strftime('%d %b %Y %H:%M') }}</dd>
+        <dt>Requested validity</dt><dd>{{ row.requested_validity or '—' }}</dd>
+        <dt>Current licence status</dt><dd><span class="badge {{ colour(row.licence.status) }}">{{ row.licence.status }}</span></dd>
+        <dt>Query / notes</dt><dd>{{ row.query_text or row.remarks or '—' }}</dd>
+        <dt>Attachment</dt><dd><code>{{ row.attachment_path or '—' }}</code></dd>
+      </dl></div></div>
+    {% if current_user.role == 'AUTHORITY' %}
+    <div class="card mt-3"><div class="card-header"><div class="card-title-sm">Authority decision</div>
+      <div class="card-sub">Notifies the holder at every stage</div></div>
+      <div class="card-body"><form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="form-label">Stage</label>
+        <select name="stage" class="form-select mb-2">
+          {% for s in ['SCRUTINY','QUERY_RAISED','APPROVED','REJECTED'] %}
+          <option {{ 'selected' if row.stage == s }}>{{ s }}</option>{% endfor %}
+        </select>
+        <label class="form-label">Query / reason</label>
+        <textarea name="note" class="form-control mb-2" rows="3" placeholder="Required for QUERY_RAISED"></textarea>
+        <div class="row g-2 mb-2">
+          <div class="col-md-6"><label class="form-label" for="sig_meaning">Signature meaning</label>
+            <input id="sig_meaning" name="signature_meaning" class="form-control form-control-sm"
+                   placeholder="e.g. Approved renewal"></div>
+          <div class="col-md-6"><label class="form-label" for="sig_pw">Confirm password</label>
+            <input id="sig_pw" name="signature_password" type="password" class="form-control form-control-sm"
+                   autocomplete="current-password"></div>
+        </div>
+        <div class="form-text mb-2">Approval or rejection requires an electronic signature.</div>
+        <button class="btn btn-primary" type="submit">Update stage</button>
+      </form></div></div>
+    {% elif current_user.role == 'COMPANY' and row.stage == 'QUERY_RAISED' %}
+    <div class="card mt-3"><div class="card-header"><div class="card-title-sm">Reply to query</div></div>
+      <div class="card-body"><form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="stage" value="QUERY_REPLIED">
+        <textarea name="note" class="form-control mb-2" rows="3" required></textarea>
+        <input name="attachment" type="file" accept=".pdf" class="form-control mb-2">
+        <button class="btn btn-primary" type="submit">Send reply</button>
+      </form></div></div>
+    {% endif %}
+  </div>
+  <div class="col-lg-5"><div class="card h-100"><div class="card-header"><div class="card-title-sm">Timeline</div></div>
+    <div class="card-body"><ul class="timeline">
+      {% for h in history %}<li><div class="t-when">{{ h.ts.strftime('%d %b %Y %H:%M') }}</div>
+        <div class="t-title">{{ h.action }}</div>
+        {% if h.after_json %}<div class="t-meta">{{ h.after_json }}</div>{% endif %}</li>
+      {% else %}<li><div class="t-meta">No audit events yet.</div></li>{% endfor %}
+    </ul></div></div></div>
+</div>
+{% endblock %}

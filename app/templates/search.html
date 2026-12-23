@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Search: ' ~ q if q else 'Search' }} · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Global search</div><h1>Search</h1>
+  <p>Licences, holders, batch numbers and transaction numbers — always scoped to your role.</p></div></div>
+{% if not q %}
+<div class="card"><div class="card-body"><div class="empty-state">
+  <i class="bi bi-search"></i><h6>Type in the search box above</h6>
+  <p>Press <kbd>/</kbd> to jump to search, then look up a licence, holder, batch or transaction.</p>
+</div></div></div>
+{% else %}
+{% set total = results.licences|length + results.companies|length + results.batches|length + results.txns|length %}
+<p class="muted small mb-3">{{ total }} result{{ '' if total == 1 else 's' }} for <strong>{{ q }}</strong></p>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header"><div class="card-title-sm">Licences</div></div>
+    <div class="table-responsive"><table class="table"><tbody>
+      {% for l in results.licences %}<tr><td><a href="{{ url_for('licences.detail', lid=l.id) }}"><code>{{ l.licence_no }}</code></a></td>
+        <td>{{ l.company.name }}</td><td><span class="badge {{ colour(l.status) }}">{{ l.status }}</span></td></tr>
+      {% else %}<tr><td class="muted">None</td></tr>{% endfor %}
+    </tbody></table></div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header"><div class="card-title-sm">Holders</div></div>
+    <div class="table-responsive"><table class="table"><tbody>
+      {% for c in results.companies %}<tr><td class="cell-strong">{{ c.name }}</td><td class="cell-muted">{{ c.state }}</td></tr>
+      {% else %}<tr><td class="muted">None</td></tr>{% endfor %}
+    </tbody></table></div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header"><div class="card-title-sm">Batches</div></div>
+    <div class="table-responsive"><table class="table"><tbody>
+      {% for b in results.batches %}<tr><td><code>{{ b.batch_no }}</code></td><td>{{ b.substance.inn_name }}</td>
+        <td class="cell-muted">{{ b.company.name }}</td></tr>
+      {% else %}<tr><td class="muted">None</td></tr>{% endfor %}
+    </tbody></table></div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header"><div class="card-title-sm">Transactions</div></div>
+    <div class="table-responsive"><table class="table"><tbody>
+      {% for t in results.txns %}<tr><td><a href="{{ url_for('ledger.detail', tid=t.id) }}"><code>{{ t.txn_no }}</code></a></td>
+        <td>{{ t.substance.inn_name }}</td><td class="cell-muted">{{ t.status }}</td></tr>
+      {% else %}<tr><td class="muted">None</td></tr>{% endfor %}
+    </tbody></table></div></div></div>
+</div>
+{% endif %}
+{% endblock %}

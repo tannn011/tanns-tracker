@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Licences · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">Phase 2 · Licensing</div><h1>Licence register</h1>
+    <p>Statuses are derived from validity dates by the status engine, never on page load.</p></div>
+  <div class="page-head-actions">
+    {% if current_user.role == 'AUTHORITY' %}
+    <form method="post" action="{{ url_for('licences.run_job') }}" class="m-0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-ghost"><i class="bi bi-play-circle"></i> Run daily check</button>
+    </form>
+    <a class="btn btn-primary" href="{{ url_for('licences.edit') }}"><i class="bi bi-plus-lg"></i> New licence</a>
+    {% endif %}
+  </div>
+</div>
+
+<form class="filter-bar" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-lg-4">
+      <label class="form-label" for="q">Search</label>
+      <div class="input-icon"><i class="bi bi-search"></i>
+        <input id="q" name="q" class="form-control" value="{{ query }}" placeholder="Licence number or holder"></div>
+    </div>
+    <div class="col-lg-2">
+      <label class="form-label" for="status">Status</label>
+      <select id="status" name="status" class="form-select" data-autosubmit>
+        <option value="">All statuses</option>
+        {% for s in ['ACTIVE','EXPIRING','EXPIRED','SUSPENDED','CANCELLED','RENEWAL_PENDING','DRAFT'] %}
+        <option {{ 'selected' if status == s }}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-lg-3">
+      <label class="form-label" for="category">Category</label>
+      <select id="category" name="category" class="form-select" data-autosubmit>
+        <option value="">All categories</option>
+        {% for c in ['MANUFACTURE','POSSESSION_SALE','IMPORT','EXPORT','HOSPITAL_PHARMACY'] %}
+        <option {{ 'selected' if category == c }}>{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-lg-3">
+      <button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Filter</button>
+      <a class="btn btn-ghost" href="{{ url_for('licences.list_licences') }}">Clear</a>
+    </div>
+  </div>
+</form>
+
+<div class="table-shell">
+  <div class="table-toolbar">
+    <div><div class="toolbar-title">Register</div>
+      <div class="toolbar-sub">{{ rows|length }} licence{{ '' if rows|length == 1 else 's' }} in your scope</div></div>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr>
+        {% for key, label in [('no','Licence no'),('holder','Holder'),('category','Category'),('valid_to','Valid to'),('status','Status')] %}
+        {% set nd = 'desc' if sort == key and direction == 'asc' else 'asc' %}
+        <th><a href="{{ url_for('licences.list_licences', sort=key, dir=nd, q=query, status=status, category=category) }}">
+          {{ label }}{% if sort == key %} <i class="bi bi-arrow-{{ 'down' if direction == 'desc' else 'up' }}"></i>{% endif %}</a></th>
+        {% endfor %}<th></th>
+      </tr></thead>
+      <tbody>
+        {% for l in rows %}{% set days = (l.valid_to - today).days %}
+        <tr>
+          <td><span class="cell-strong"><code>{{ l.licence_no }}</code></span></td>
+          <td>{{ l.company.name }}</td>
+          <td>{{ l.category|replace('_',' ')|title }}</td>
+          <td class="cell-nowrap">{{ l.valid_to.strftime('%d %b %Y') }}
+            <div class="cell-muted">{{ days }} day{{ '' if days == 1 else 's' }}{% if days < 0 %} overdue{% else %} left{% endif %}</div></td>
+          <td><span class="badge {{ colour(l.status) }}">{{ l.status }}</span></td>
+          <td class="text-end"><a class="btn btn-sm btn-ghost" href="{{ url_for('licences.detail', lid=l.id) }}">Open</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6"><div class="empty-state"><i class="bi bi-inbox"></i>
+          <h6>No licences here</h6><p>Try different filters, or run the daily check.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

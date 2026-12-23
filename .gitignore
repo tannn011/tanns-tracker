@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Virtual environments & secrets
+venv/
+.env
+.env.local
+
+# Local databases, logs and uploads (contain demo/personal contact data)
+instance/
+*.db
+*.sqlite3
+*.log
+uploads/
+_qr_verify.png
+
+# Temporary preview helpers
+_preview.html
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

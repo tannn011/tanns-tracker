@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Verify report #{{ row.id }} · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="card error-card" style="text-align:left">
+  <div class="auth-icon"><i class="bi bi-patch-check"></i></div>
+  <h2 style="text-align:center">Report verification</h2>
+  <p class="muted small" style="text-align:center">This public page confirms the digest and export time without exposing report data.</p>
+  <dl class="kv mt-3">
+    <dt>Report ID</dt><dd>#{{ row.id }}</dd>
+    <dt>Type</dt><dd>{{ row.report_type }}</dd>
+    <dt>Format</dt><dd>{{ row.format|upper }}</dd>
+    <dt>Exported at</dt><dd>{{ row.created_at.strftime('%d %b %Y %H:%M:%S') }} UTC</dd>
+    <dt>Content SHA-256</dt><dd><code class="break-word">{{ row.sha256 }}</code></dd>
+  </dl>
+  <div class="notice {{ 'notice-success' if matches else ('notice-danger' if matches is false else 'notice-info') }} mt-3">
+    <i class="bi {{ 'bi-check-circle-fill' if matches else ('bi-x-circle-fill' if matches is false else 'bi-info-circle-fill') }}"></i>
+    <div>{% if matches %}The supplied hash matches the stored digest.
+      {% elif matches is false %}The supplied hash does <strong>not</strong> match this report.
+      {% else %}Compare this digest with the SHA-256 printed in the PDF footer, or add <code>?hash=&lt;digest&gt;</code> to check automatically.{% endif %}</div>
+  </div>
+  <div class="text-center mt-3"><a class="btn btn-ghost" href="{{ url_for('main.dashboard') }}">Back to dashboard</a></div>
+</div>
+{% endblock %}

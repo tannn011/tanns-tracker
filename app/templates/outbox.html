@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Outbox · {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Phase 5 · Communication</div><h1>Outbox &amp; delivery log</h1>
+  <p>Every e-mail, SMS and WhatsApp handoff · mode <code>{{ NOTIFY_MODE }}</code>.</p></div>
+  {% if current_user.role == 'AUTHORITY' %}<div class="page-head-actions">
+    <form method="post" action="{{ url_for('comms.retry') }}" class="m-0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-primary"><i class="bi bi-arrow-counterclockwise"></i> Retry failed</button></form>
+  </div>{% endif %}
+</div>
+<div class="table-shell"><div class="table-toolbar"><div>
+  <div class="toolbar-title">Transport messages</div><div class="toolbar-sub">{{ rows|length }} entries</div></div></div>
+  <div class="table-responsive"><table class="table"><thead><tr><th>When</th><th>Channel</th><th>To</th><th>Body</th><th>Status</th><th>Error</th></tr></thead>
+    <tbody>{% for o in rows %}<tr>
+      <td class="cell-nowrap cell-muted">{{ o.created_at.strftime('%d %b %Y %H:%M') }}</td>
+      <td><span class="badge band-grey">{{ o.channel }}</span></td>
+      <td class="cell-muted">{{ o.to_address }}</td>
+      <td class="break-word" style="max-width:360px"><pre class="small mb-0">{{ o.body }}</pre></td>
+      <td><span class="badge {{ 'band-green' if o.status in ['SENT','DELIVERED'] else ('band-red' if o.status == 'FAILED' else 'band-grey') }}">{{ o.status }}</span></td>
+      <td class="cell-muted break-word">{{ o.error or '—' }}</td>
+    </tr>{% else %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-envelope-open"></i>
+      <h6>Outbox empty</h6><p>Run the daily check or submit a renewal to generate messages.</p></div></td></tr>{% endfor %}
+    </tbody></table></div></div>
+{% endblock %}
