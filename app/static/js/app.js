@@ -77,22 +77,6 @@
     });
   });
 
-  /* ---------- Demo account fill (login) ---------- */
-  document.querySelectorAll('[data-demo-email]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var form = document.querySelector('.auth-form');
-      if (!form) return;
-      var email = form.querySelector('input[name="email"]');
-      var password = form.querySelector('input[name="password"]');
-      if (email) email.value = btn.getAttribute('data-demo-email');
-      if (password) password.value = btn.getAttribute('data-demo-password') || 'Demo@1234';
-      btn.classList.add('is-filled');
-      window.setTimeout(function () { btn.classList.remove('is-filled'); }, 900);
-      var submit = form.querySelector('button[type="submit"]');
-      if (submit) submit.focus();
-    });
-  });
-
   /* ---------- Show / hide password ---------- */
   document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
     btn.addEventListener('click', function () {

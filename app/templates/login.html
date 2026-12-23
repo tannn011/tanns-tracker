@@ -6,7 +6,7 @@
     <div>
       <div class="brand-mark brand-mark-lg"><i class="bi bi-shield-plus"></i></div>
       <h1>Licence &amp; movement control, with rules that actually enforce.</h1>
-      <p>Phase 1 of a B.Pharm research prototype for narcotic-drug compliance monitoring. Synthetic data only.</p>
+      <p>A B.Pharm research prototype for narcotic-drug compliance monitoring. Synthetic data only.</p>
       <ul class="auth-features">
         <li><i class="bi bi-check-circle-fill"></i> Role-scoped access and bcrypt passwords</li>
         <li><i class="bi bi-check-circle-fill"></i> Mandatory TOTP for Authority users</li>
@@ -15,7 +15,7 @@
     </div>
     <div class="auth-brand-foot"><div class="notice">
       <i class="bi bi-exclamation-triangle-fill"></i>
-      <div><strong>Training prototype.</strong> Not an official government system.</div>
+      <div><strong>Training prototype</strong></div>
     </div></div>
   </section>
   <section class="auth-panel">
@@ -32,37 +32,6 @@
           <input id="password" name="password" type="password" class="form-control" required autocomplete="current-password"></div></div>
       <button class="btn btn-primary w-100 btn-lg" type="submit">Sign in <i class="bi bi-arrow-right"></i></button>
     </form>
-    <div class="auth-divider"><span>Demo accounts</span></div>
-    <p class="small muted mb-2">Main officer password: <code>Tann@0101</code>; all other demo accounts: <code>Demo@1234</code>. Authority accounts also need the TOTP secret printed by <code>seed.py</code>.</p>
-    <div class="demo-grid">
-      {% for role, label, email, pwd in [
-        ('Authority','Main officer · Tanush','kadamtanush99@gmail.com','Tann@0101'),
-        ('Authority','Staff · Gaurav','gaurav@demo.local','Demo@1234'),
-        ('Authority','Staff · Gauri','gauri@demo.local','Demo@1234'),
-        ('Authority','Staff · Akshay','akshay@demo.local','Demo@1234'),
-        ('Authority','Staff · Revan','revan@demo.local','Demo@1234'),
-        ('Company','Ketana Pharma Labs','ketana@demo.local','Demo@1234'),
-        ('Company','Pratiksha Medical Institute','pratiksha@demo.local','Demo@1234'),
-        ('Company','Tushar Lifesciences','tushar@demo.local','Demo@1234'),
-        ('Company','Akanksha Jadhav','akanksha@demo.local','Demo@1234'),
-        ('Auditor','Read-only inspector','auditor@demo.local','Demo@1234')] %}
-      <button type="button" class="demo-account" data-demo-email="{{ email }}" data-demo-password="{{ pwd }}">
-        <span><span class="demo-role">{{ role }} · {{ label }}</span><span class="demo-email">{{ email }}</span></span>
-        <i class="bi bi-arrow-up-right"></i>
-      </button>
-      {% endfor %}
-    </div>
   </section>
 </div>
-{% endblock %}
-{% block scripts %}
-<script>
-document.querySelectorAll('[data-demo-email]').forEach(function (b) {
-  b.addEventListener('click', function () {
-    document.querySelector('#email').value = b.dataset.demoEmail;
-    document.querySelector('#password').value = 'Demo@1234';
-    document.querySelector('button[type=submit]').focus();
-  });
-});
-</script>
 {% endblock %}
