@@ -1,12 +1,12 @@
 # Deployment: GitHub Pages + Render
 
 ## 1. GitHub Pages showcase (static link from GitHub)
-Already configured to serve `docs/site/` from `master`:
+Already configured to serve `docs/` from `master`:
 
 **https://tannn011.github.io/tanns-tracker/**
 
 To verify or change: repository → **Settings → Pages → Build and deployment** →
-Source: *Deploy from a branch* → Branch `master`, folder `/docs/site` → Save.
+Source: *Deploy from a branch* → Branch `master`, folder `/docs` → Save.
 GitHub publishes within ~1 minute. This page shows the screenshots, rules and
 documentation links; it does not run Python.
 
