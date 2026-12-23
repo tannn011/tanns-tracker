@@ -3,6 +3,7 @@ from sqlalchemy import inspect
 from app import create_app
 from app.extensions import db
 from app.models import Company, User
+from app.security import verify_password
 from app.services import settings_service
 
 
@@ -24,7 +25,7 @@ def main():
             old.email = "kadamtanush99@gmail.com"
             db.session.commit()
         main = User.query.filter_by(email="kadamtanush99@gmail.com").first()
-        if main and not main.check_password("Tann@0101"):
+        if main and not verify_password("Tann@0101", main.password_hash):
             main.set_password("Tann@0101")
             db.session.commit()
 
