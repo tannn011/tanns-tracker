@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tann's Tracker v2 — Regulatory Affairs Suite</title>
+<style>
+  :root{--bg:#f4f5f7;--card:#fff;--text:#1f2937;--muted:#64748b;--blue:#2563eb;--border:#e5e9f0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+  header{background:#fff;border-bottom:1px solid var(--border);padding:1rem clamp(1rem,4vw,3rem);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  .brand{display:flex;align-items:center;gap:.75rem;font-weight:700;font-size:1.05rem}
+  .mark{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;font-size:1.15rem}
+  a.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-radius:8px;background:var(--blue);color:#fff;text-decoration:none;font-size:.85rem;font-weight:600}
+  a.btn.alt{background:#fff;color:var(--blue);border:1px solid #bfdbfe}
+  main{max-width:1180px;margin:0 auto;padding:2rem clamp(1rem,4vw,2rem) 4rem}
+  .hero{background:linear-gradient(135deg,#1d4ed8,#2563eb 55%,#0ea5e9);color:#fff;border-radius:18px;padding:2.5rem;box-shadow:0 24px 50px -30px rgba(37,99,235,.8)}
+  .hero h1{margin:0 0 .6rem;font-size:clamp(1.7rem,3vw,2.5rem);line-height:1.2}
+  .hero p{max-width:75ch;margin:0;color:#e0ecff}
+  .banner{margin:1rem 0 2rem;padding:.75rem 1rem;border:1px solid #fde68a;background:#fffbeb;color:#92400e;border-radius:10px;font-size:.86rem}
+  h2{margin:2.2rem 0 .8rem;font-size:1.35rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.9rem}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  .card h3{margin:0 0 .35rem;font-size:.95rem;color:var(--blue)}
+  .card p{margin:0;color:var(--muted);font-size:.85rem}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem;margin-top:1rem}
+  figure{margin:0;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  figure img{display:block;width:100%;height:auto;border-bottom:1px solid var(--border)}
+  figcaption{padding:.65rem .85rem;font-size:.8rem;color:var(--muted)}
+  ul.rules{columns:2;column-gap:2rem;padding-left:1.2rem;font-size:.88rem}
+  code{background:#eff6ff;color:#1e40af;padding:.1rem .3rem;border-radius:4px;font-size:.85em}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:3rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark">&#x1F6E1;</span> Tann's Tracker v2</div>
+  <div><a class="btn alt" href="https://github.com/tannn011/tanns-tracker">View source on GitHub</a></div>
+</header>
+<main>
+  <section class="hero">
+    <h1>Licence &amp; movement control for narcotic drugs</h1>
+    <p>A B.Pharm research prototype that enforces 15 coded regulatory rules across role-scoped licences,
+       transactions, stock, quotas, flags, renewals and alerts — with TOTP authentication, electronic
+       signatures, a hash-chained audit trail, QR-verified signed reports, an explainable risk score
+       and a Swagger-documented JSON API.</p>
+  </section>
+  <div class="banner"><strong>ALL DATA IS SYNTHETIC — FOR ACADEMIC DEMONSTRATION ONLY.</strong>
+    Not an official government system. Rule thresholds and legal references must be verified against
+    the current Gazette text before citation.</div>
+
+  <h2>What was built</h2>
+  <div class="grid">
+    <div class="card"><h3>Rule-enforcing engine</h3><p>15 coded rules (ALLOW / WARN / FLAG / BLOCK) shared by the web UI and JSON API, with stored human-readable results.</p></div>
+    <div class="card"><h3>Roles &amp; security</h3><p>Authority / Company / Auditor scoping, bcrypt passwords, mandatory Authority TOTP, CSRF, lockout, 15-minute sessions and e-signatures.</p></div>
+    <div class="card"><h3>Expiry &amp; alerts</h3><p>APScheduler jobs at 90/60/30/7 days, expiry day, overdue, 72-hour escalation, retries and mock / SMTP / Twilio sandbox modes.</p></div>
+    <div class="card"><h3>Data integrity</h3><p>Append-only stock and audit logs, SHA-256 hash chain with verification CLI, QR-signed PDFs and a public <code>/verify/&lt;id&gt;</code> page.</p></div>
+    <div class="card"><h3>Risk &amp; analytics</h3><p>Explainable 0–100 holder risk score (LOW / MEDIUM / HIGH), 12-month expiry forecast and quota utilisation charts.</p></div>
+    <div class="card"><h3>JSON API v1</h3><p>API-key authenticated REST endpoints with OpenAPI 3.0 specification and interactive Swagger UI.</p></div>
+  </div>
+
+  <h2>Screenshots of the web application</h2>
+  <div class="gallery">
+    <figure><img src="figures/dashboard.jpeg" alt="Dashboard"><figcaption>Fig. 11 — Dashboard: KPI cards, expiry forecast, quota utilisation, role scope.</figcaption></figure>
+    <figure><img src="figures/licences.jpeg" alt="Licence register"><figcaption>Fig. 12 — Licence register with filters and derived status badges.</figcaption></figure>
+    <figure><img src="figures/licence_form.jpeg" alt="Licence form"><figcaption>Fig. 13 — Licence issue form with substance coverage and limits.</figcaption></figure>
+    <figure><img src="figures/ledger_form.jpeg" alt="Transaction form"><figcaption>Fig. 14 — Transaction entry with Validate/Save and the rule checklist.</figcaption></figure>
+    <figure><img src="figures/whatsapp_desk.jpeg" alt="WhatsApp desk"><figcaption>Fig. 7 — Expiry alert / WhatsApp click-to-chat desk.</figcaption></figure>
+    <figure><img src="figures/audit.jpeg" alt="Audit trail"><figcaption>Fig. 15 — Hash-chained audit trail with integrity verification.</figcaption></figure>
+    <figure><img src="figures/reports.jpeg" alt="Reports"><figcaption>Fig. 16 — Eight scoped CSV and signed PDF report builders.</figcaption></figure>
+    <figure><img src="figures/swagger.jpeg" alt="Swagger UI"><figcaption>Fig. 17 — Swagger UI for the OpenAPI 3.0 JSON API v1.</figcaption></figure>
+  </div>
+
+  <h2>15 enforcement rules</h2>
+  <ul class="rules">
+    <li><code>LICENCE_VALID_AT_TXN</code> — both licences ACTIVE on the date</li>
+    <li><code>LICENCE_COVERS_SUBSTANCE</code> — substance listed on licence</li>
+    <li><code>COUNTERPARTY_CATEGORY</code> — compatible licence categories</li>
+    <li><code>NO_NEGATIVE_STOCK</code> — closing balance ≥ 0</li>
+    <li><code>QUOTA_80 / 100 / EXCEEDED</code> — warn, flag, block / override</li>
+    <li><code>POSSESSION_LIMIT_EXCEEDED</code> — stock above licence limit</li>
+    <li><code>RECIPROCITY_MISMATCH</code> — sale matched by purchase within 7 days</li>
+    <li><code>STOCK_VARIANCE</code> — physical count vs book stock (&gt;5%)</li>
+    <li><code>WASTAGE_HIGH</code> — wastage/destruction &gt;2% or unwitnessed</li>
+    <li><code>STRUCTURING_PATTERN</code> — repeated entries just under threshold</li>
+    <li><code>CIRCULAR_TRANSFER</code> — A→B→A within 14 days</li>
+    <li><code>OFF_HOURS_ENTRY</code> — weekend / night informational flag</li>
+    <li><code>EXPIRY_ALERTS</code> — 90/60/30/7-day + 72-hour escalation</li>
+    <li><code>RENEWAL_WINDOW</code> — staged workflow and late applications</li>
+    <li><code>Rule 15</code> — confirmed records immutable; ADJUSTMENT only</li>
+  </ul>
+
+  <h2>Documentation &amp; live deployment</h2>
+  <p>Full documentation is in the repository: <a href="https://github.com/tannn011/tanns-tracker/tree/master/docs">docs/</a>
+     (architecture, ER diagram, rules, legal mapping, test plan, limitations, SUS evaluation template and API guide).
+     The interactive Flask application is deployed from the same repository using <code>render.yaml</code>
+     (Render.com free web service + PostgreSQL); see <code>docs/deployment.md</code> for the steps.</p>
+</main>
+<footer>Tann's Tracker v2 · 71 automated tests · Synthetic demo data only</footer>
+</body>
+</html>

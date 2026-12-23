@@ -16,3 +16,4 @@ reportlab==4.2.0
 qrcode==8.3.1
 python-dotenv
 psycopg2-binary
+gunicorn

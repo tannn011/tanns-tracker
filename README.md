@@ -156,7 +156,14 @@ Interactive Swagger UI: `http://127.0.0.1:5001/api/docs`; OpenAPI spec:
 replace via `API_TOKENS` in `.env`. `/api/v1/transactions` uses the same `txn_service` and
 `rules.py` as the web UI, so both surfaces enforce identical checks. See `docs/api.md`.
 
-## Docker (PostgreSQL)
+## Live links & deployment
+
+- **GitHub repository:** https://github.com/tannn011/tanns-tracker
+- **GitHub Pages showcase:** https://tannn011.github.io/tanns-tracker/
+- **Live Flask app (Render):** https://tanns-tracker.onrender.com (see `docs/deployment.md`)
+
+`render.yaml` + `render_start.py` + `Procfile` allow one-click Blueprint deployment of
+the full application with a free PostgreSQL database on Render.com.
 
 ```bash
 docker compose up --build
