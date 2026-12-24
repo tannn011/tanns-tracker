@@ -208,16 +208,16 @@ def run():
         named_demo = [
             ("Ketana Pharma Labs", "Plot 14, Demo Industrial Estate, Demo City",
              "Maharashtra", "Demo City", "Ketana", "ketana@demo.local",
-             "+910000000001", "MANUFACTURE", 18),
+             "+917709749015", "MANUFACTURE", 18),
             ("Pratiksha Medical Institute & Hospital", "Demo Campus Road, Demo City",
              "Maharashtra", "Demo City", "Pratiksha", "pratiksha@demo.local",
-             "+910000000002", "HOSPITAL_PHARMACY", 32),
+             "+919156901653", "HOSPITAL_PHARMACY", 32),
             ("Tushar Lifesciences Distributors", "Warehouse 7, Demo Logistics Park",
              "Karnataka", "Demo City", "Tushar", "tushar@demo.local",
-             "+910000000003", "POSSESSION_SALE", 45),
+             "+918459493277", "POSSESSION_SALE", 45),
             ("Akanksha Jadhav", "Demo Campus Road, Demo City",
              "Maharashtra", "Demo City", "Akanksha Jadhav", "akanksha@demo.local",
-             "+910000000004", "IMPORT", 60),
+             "+918624032192", "IMPORT", 60),
         ]
         for idx, (cname, addr, state, district, contact, email, phone, cat, days) in enumerate(named_demo):
             comp = Company(name=cname, address=addr, state=state, district=district,

@@ -17,21 +17,31 @@ def _ensure_named_demo_companies():
     named_demo = [
         ("Ketana Pharma Labs", "Plot 14, Demo Industrial Estate, Demo City",
          "Maharashtra", "Demo City", "Ketana", "ketana@demo.local",
-         "+910000000001", "MANUFACTURE", 18),
+         "+917709749015", "MANUFACTURE", 18),
         ("Pratiksha Medical Institute & Hospital", "Demo Campus Road, Demo City",
          "Maharashtra", "Demo City", "Pratiksha", "pratiksha@demo.local",
-         "+910000000002", "HOSPITAL_PHARMACY", 32),
+         "+919156901653", "HOSPITAL_PHARMACY", 32),
         ("Tushar Lifesciences Distributors", "Warehouse 7, Demo Logistics Park",
          "Karnataka", "Demo City", "Tushar", "tushar@demo.local",
-         "+910000000003", "POSSESSION_SALE", 45),
+         "+918459493277", "POSSESSION_SALE", 45),
         ("Akanksha Jadhav", "Demo Campus Road, Demo City",
          "Maharashtra", "Demo City", "Akanksha Jadhav", "akanksha@demo.local",
-         "+910000000004", "IMPORT", 60),
+         "+918624032192", "IMPORT", 60),
     ]
     authority = Authority.query.first()
     today = date.today()
     for idx, (cname, addr, state, district, contact, email, phone, cat, days) in enumerate(named_demo):
-        if Company.query.filter_by(name=cname).first():
+        existing = Company.query.filter_by(name=cname).first()
+        if existing:
+            # Correct placeholder numbers on pre-existing DBs to the real ones.
+            crow = WhatsappContact.query.filter_by(
+                company_id=existing.id, contact_name=contact).first()
+            if crow is not None and crow.phone != phone:
+                crow.phone = phone
+            cuser = User.query.filter_by(email=email).first()
+            if cuser is not None and cuser.phone != phone:
+                cuser.phone = phone
+            db.session.commit()
             continue
         comp = Company(name=cname, address=addr, state=state, district=district,
                        contact_person=contact, gst_or_cin=f"DEMO-GST-9{idx:03d}")
@@ -52,6 +62,18 @@ def _ensure_named_demo_companies():
                 valid_to=today + timedelta(days=days),
                 conditions_text="Synthetic conditions - verify text"))
         db.session.commit()
+
+    # Staff WhatsApp contacts (company_id=None), numbers from the v1 local model.
+    for sname, sphone in [("Gaurav", "+918010642018"), ("Gauri", "+919960768135"),
+                          ("Akshay", "+918262949201"), ("Revan", "+918999962420")]:
+        row = WhatsappContact.query.filter_by(company_id=None, contact_name=sname).first()
+        if row is None:
+            db.session.add(WhatsappContact(company_id=None, contact_name=sname,
+                                           phone=sphone, opt_in=True,
+                                           notes="Number from local model (v1 demo)"))
+        elif row.phone != sphone:
+            row.phone = sphone
+    db.session.commit()
 
 
 def main():
