@@ -100,6 +100,8 @@ def login(client, email, password="Demo@1234"):
 
 
 def login_authority(client, email="officer@demo.local", password="Demo@1234"):
-    login(client, email, password)
-    return client.post("/totp/setup", data={"code": pyotp.TOTP(TOTP_SECRET).now()},
+    r = login(client, email, password)
+    loc = r.headers.get("Location", "")
+    path = "/totp/verify" if "/totp/verify" in loc else "/totp/setup"
+    return client.post(path, data={"code": pyotp.TOTP(TOTP_SECRET).now()},
                        follow_redirects=False)

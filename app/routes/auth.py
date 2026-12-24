@@ -47,8 +47,8 @@ def login():
             if user.role == "AUTHORITY" and current_app.config["TOTP_ENFORCED"]:
                 _begin_2fa(user)
                 record_login("LOGIN_PASSWORD_OK", user, request.remote_addr)
-                return redirect(url_for("auth.setup_totp" if not session.get("pending_seen")
-                                        else "auth.verify_otp"))
+                return redirect(url_for("auth.verify_otp" if user.totp_confirmed
+                                        else "auth.setup_totp"))
             login_user(user)
             record_login("LOGIN_SUCCESS", user, request.remote_addr)
             db.session.commit()
@@ -74,11 +74,13 @@ def setup_totp():
     user = _pending()
     if not user or user.role != "AUTHORITY":
         return redirect(url_for("auth.login"))
+    if user.totp_confirmed:
+        return redirect(url_for("auth.verify_otp"))
     if request.method == "POST":
         if verify_totp(user.totp_secret, request.form.get("code")):
+            user.totp_confirmed = True
             session.pop(PENDING_KEY, None)
             session.pop(PENDING_TS, None)
-            session["pending_seen"] = True
             login_user(user)
             record_login("LOGIN_TOTP_SETUP", user, request.remote_addr)
             db.session.commit()

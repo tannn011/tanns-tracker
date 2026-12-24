@@ -40,6 +40,7 @@ class User(UserMixin, db.Model):
     company_id = db.Column(db.Integer, db.ForeignKey("company.id"))
     password_hash = db.Column(db.String(100), nullable=False)  # bcrypt
     totp_secret = db.Column(db.String(64))                     # mandatory for AUTHORITY
+    totp_confirmed = db.Column(db.Boolean, default=False, nullable=False)  # True once setup completed
     is_active_flag = db.Column("is_active", db.Boolean, default=True, nullable=False)
     failed_logins = db.Column(db.Integer, default=0, nullable=False)
     locked_until = db.Column(db.DateTime)
