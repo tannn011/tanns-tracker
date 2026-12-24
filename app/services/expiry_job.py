@@ -22,9 +22,15 @@ def _mark(key, scope_id, cycle=1):
 
 def _notify_company(licence, code, days):
     company = licence.company
-    text = (f"Dear {company.contact_person},\n\nLicence {licence.licence_no} "
-            f"({licence.category}) expires on {licence.valid_to:%d-%b-%Y}. "
-            f"Days left: {days}.\n\nSynthetic demo data - no legal effect.")
+    text = (f"Namaste {company.contact_person},\n\n"
+            f"Your licence {licence.licence_no} ({licence.category}) expires on "
+            f"{licence.valid_to:%d-%b-%Y} — {days} day(s) left.\n\n"
+            "Please renew before expiry:\n"
+            "1. Sign in to Tann's Tracker\n"
+            "2. Open Renewals and submit your renewal\n"
+            "3. Upload the required documents\n"
+            "4. Authority approval will extend your licence validity.\n\n"
+            "— Tann's Tracker (synthetic demo data)")
     users = (User.query.filter(User.role == "COMPANY",
                                User.company_id == company.id,
                                User.is_active_flag.is_(True)).all())

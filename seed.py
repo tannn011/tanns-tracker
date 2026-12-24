@@ -202,6 +202,44 @@ def run():
         db.session.add(Flag(code="SEED_EXAMPLE", severity="LOW", entity_type="licence",
                             entity_id=licences[0].id, reason="Synthetic example flag",
                             status="OPEN", raised_by="SYSTEM"))
+
+        # Named demo holders (from the v1 local model) with licences expiring
+        # soon, so the WhatsApp desk shows renewal messages for them.
+        named_demo = [
+            ("Ketana Pharma Labs", "Plot 14, Demo Industrial Estate, Demo City",
+             "Maharashtra", "Demo City", "Ketana", "ketana@demo.local",
+             "+910000000001", "MANUFACTURE", 18),
+            ("Pratiksha Medical Institute & Hospital", "Demo Campus Road, Demo City",
+             "Maharashtra", "Demo City", "Pratiksha", "pratiksha@demo.local",
+             "+910000000002", "HOSPITAL_PHARMACY", 32),
+            ("Tushar Lifesciences Distributors", "Warehouse 7, Demo Logistics Park",
+             "Karnataka", "Demo City", "Tushar", "tushar@demo.local",
+             "+910000000003", "POSSESSION_SALE", 45),
+            ("Akanksha Jadhav", "Demo Campus Road, Demo City",
+             "Maharashtra", "Demo City", "Akanksha Jadhav", "akanksha@demo.local",
+             "+910000000004", "IMPORT", 60),
+        ]
+        for idx, (cname, addr, state, district, contact, email, phone, cat, days) in enumerate(named_demo):
+            comp = Company(name=cname, address=addr, state=state, district=district,
+                           contact_person=contact, gst_or_cin=f"DEMO-GST-9{idx:03d}")
+            db.session.add(comp)
+            db.session.flush()
+            companies.append(comp)
+            db.session.add(User(name=contact, email=email, phone=phone, role="COMPANY",
+                                company_id=comp.id, password_hash=hash_password(PWD)))
+            db.session.add(WhatsappContact(company_id=comp.id, contact_name=contact,
+                                           phone=phone, opt_in=True,
+                                           notes="Number from local model (v1 demo)"))
+            lic = Licence(licence_no=f"SYN-LIC-90{idx + 1:02d}", company_id=comp.id,
+                          issuing_authority_id=authorities[idx % 2].id, category=cat,
+                          status="EXPIRING", issue_date=d(-330), valid_from=d(-320),
+                          valid_to=d(days), conditions_text="Synthetic conditions - verify text")
+            db.session.add(lic)
+            db.session.flush()
+            licences.append(lic)
+            db.session.add(LicenceSubstance(licence_id=lic.id, substance_id=substances[0].id,
+                                            annual_limit=5000, possession_limit=500))
+        db.session.flush()
         log_event("SEED_V2_PHASE1", "system", None, None,
                   {"companies": len(companies), "licences": len(licences),
                    "transactions": 400, "generated_on": str(TODAY)}, actor_id=authority_id,
@@ -210,7 +248,7 @@ def run():
         print("\n" + "=" * 66)
         print(" ALL DATA IS SYNTHETIC - FOR ACADEMIC DEMONSTRATION")
         print("=" * 66)
-        print(f" 2 authorities | 12 companies | 40 licences | 400 transactions")
+        print(f" 2 authorities | {len(companies)} companies | {len(licences)} licences | 400 transactions")
         print(f" Password for every demo account: {PWD}")
         print(" Authority TOTP secrets (add to an authenticator app):")
         for name, email in named:

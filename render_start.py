@@ -2,9 +2,56 @@
 from sqlalchemy import inspect, text
 from app import create_app
 from app.extensions import db
-from app.models import Company, User
+from app.models import Authority, Company, Licence, User, WhatsappContact
 from app.security import hash_password, verify_password
 from app.services import settings_service
+
+
+def _ensure_named_demo_companies():
+    """Named v1 demo holders with soon-expiring licences + WhatsApp contacts.
+
+    Idempotent: only creates companies that are missing (pre-existing DBs
+    seeded before these holders existed get them on deploy).
+    """
+    from datetime import date, timedelta
+    named_demo = [
+        ("Ketana Pharma Labs", "Plot 14, Demo Industrial Estate, Demo City",
+         "Maharashtra", "Demo City", "Ketana", "ketana@demo.local",
+         "+910000000001", "MANUFACTURE", 18),
+        ("Pratiksha Medical Institute & Hospital", "Demo Campus Road, Demo City",
+         "Maharashtra", "Demo City", "Pratiksha", "pratiksha@demo.local",
+         "+910000000002", "HOSPITAL_PHARMACY", 32),
+        ("Tushar Lifesciences Distributors", "Warehouse 7, Demo Logistics Park",
+         "Karnataka", "Demo City", "Tushar", "tushar@demo.local",
+         "+910000000003", "POSSESSION_SALE", 45),
+        ("Akanksha Jadhav", "Demo Campus Road, Demo City",
+         "Maharashtra", "Demo City", "Akanksha Jadhav", "akanksha@demo.local",
+         "+910000000004", "IMPORT", 60),
+    ]
+    authority = Authority.query.first()
+    today = date.today()
+    for idx, (cname, addr, state, district, contact, email, phone, cat, days) in enumerate(named_demo):
+        if Company.query.filter_by(name=cname).first():
+            continue
+        comp = Company(name=cname, address=addr, state=state, district=district,
+                       contact_person=contact, gst_or_cin=f"DEMO-GST-9{idx:03d}")
+        db.session.add(comp)
+        db.session.flush()
+        if not User.query.filter_by(email=email).first():
+            db.session.add(User(name=contact, email=email, phone=phone, role="COMPANY",
+                                company_id=comp.id, password_hash=hash_password("Demo@1234")))
+        db.session.add(WhatsappContact(company_id=comp.id, contact_name=contact,
+                                       phone=phone, opt_in=True,
+                                       notes="Number from local model (v1 demo)"))
+        if authority:
+            db.session.add(Licence(
+                licence_no=f"SYN-LIC-90{idx + 1:02d}", company_id=comp.id,
+                issuing_authority_id=authority.id, category=cat, status="EXPIRING",
+                issue_date=today - timedelta(days=330),
+                valid_from=today - timedelta(days=320),
+                valid_to=today + timedelta(days=days),
+                conditions_text="Synthetic conditions - verify text"))
+        db.session.commit()
 
 
 def main():
@@ -46,6 +93,9 @@ def main():
             gauri_old.email = "gaurigore22@gmail.com"
             gauri_old.password_hash = hash_password("Gauri@0101")
             db.session.commit()
+        _ensure_named_demo_companies()
+        from app.services.expiry_job import run as expiry_run
+        expiry_run()
 
 
 if __name__ == "__main__":
