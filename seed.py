@@ -24,6 +24,7 @@ Faker.seed(2026)
 random.seed(2026)
 PWD = "Demo@1234"
 MAIN_PWD = "Tann@0101"
+GAURI_PWD = "Gauri@0101"
 TODAY = date.today()
 
 # Threshold figures are seed data only: verify against the current NDPS notification.
@@ -85,10 +86,10 @@ def run():
         db.session.flush()
 
         named = [("Tanush Kadam", "kadamtanush99@gmail.com"), ("Revan", "revan@demo.local"),
-                 ("Gaurav", "gaurav@demo.local"), ("Gauri", "gauri@demo.local"),
+                 ("Gaurav", "gaurav@demo.local"), ("Gauri", "gaurigore22@gmail.com"),
                  ("Akshay", "akshay@demo.local")]
         for name, email in named:
-            pwd = MAIN_PWD if email == "kadamtanush99@gmail.com" else PWD
+            pwd = MAIN_PWD if email == "kadamtanush99@gmail.com" else GAURI_PWD if email == "gaurigore22@gmail.com" else PWD
             db.session.add(User(name=name, email=email, phone=fake.phone_number(),
                                 role="AUTHORITY", password_hash=hash_password(pwd),
                                 totp_secret=totp_for(email)))
