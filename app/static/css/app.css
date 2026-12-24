@@ -1361,3 +1361,7 @@ pre { white-space: pre-wrap; word-break: break-word; }
   .content { max-width: none; padding: 0; }
   .card, .table-shell, .kpi { box-shadow: none; border-color: #ccc; }
 }
+
+/* Tracker logo image in brand mark */
+.brand-mark{overflow:hidden;background:#fff}
+.brand-mark img{width:100%;height:100%;object-fit:contain;display:block}
